@@ -1,0 +1,15 @@
+slug: whatsapp-ai-automation
+category: automation
+difficulty: beginner
+duration: 60
+tags: [whatsapp, api-integration, automation, customer-service, ai]
+date: 2026-11-16
+published: true
+cover: /images/tutorials/whatsapp-ai-automation.svg
+author: zoe
+
+translations:
+  en:
+    status: published
+  zh:
+    status: published
