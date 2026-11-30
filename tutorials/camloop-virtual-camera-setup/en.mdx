@@ -1,0 +1,246 @@
+---
+title: "1 Hour to Set Up CamLoop Virtual Camera for Seamless Meeting Breaks"
+description: "Configure CamLoop so you can step away from your desk mid-meeting without anyone noticing you're gone."
+---
+
+By the end of this hour, you'll have CamLoop installed, configured with a looping video of yourself, and tested inside Zoom, Teams, or Meet — so you can grab a coffee, stretch, or answer the door without awkward camera-off moments.
+
+## 🎯 What You'll Build
+
+A virtual camera setup that plays a pre-recorded video loop of you sitting attentively at your desk. Your meeting software sees it as a live webcam feed.
+
+**What bad looks like:** You turn off your camera, the meeting host sees a grey box with your initials, and everyone knows you disappeared.
+
+**What good looks like:** Your looping video plays. You look present. No one notices.
+
+Here's the final CamLoop config you'll produce:
+
+```json
+{
+  "source": "my-loop.mp4",
+  "loop": true,
+  "audio": "mute",
+  "output_device": "CamLoop Virtual Camera",
+  "resolution": "1280x720",
+  "fps": 30
+}
+```
+
+## ⏱️ Time Breakdown
+
+<TimeBlock start="0" end="10" title="Install CamLoop and virtual camera driver" />
+<TimeBlock start="10" end="25" title="Record your 30-second loop video" />
+<TimeBlock start="25" end="40" title="Import and configure the loop in CamLoop" />
+<TimeBlock start="40" end="55" title="Set CamLoop as your camera in Zoom / Teams / Meet" />
+<TimeBlock start="55" end="60" title="Run a live test and ship it" />
+
+## 📋 Prerequisites
+
+- A Windows 10/11 or macOS 12+ computer
+- A working webcam (built-in is fine)
+- Zoom, Microsoft Teams, or Google Meet installed
+- 2 GB free disk space
+- No prior video editing experience needed
+
+## Step 1: Install CamLoop and the Virtual Camera Driver (0–10 min)
+
+You'll end up with a new camera called "CamLoop Virtual Camera" visible in your system's device list.
+
+**Download CamLoop:**
+
+Go to [https://camloop.app](https://camloop.app) and click **Download Free**. Choose your OS — Windows or macOS.
+
+**Windows — install the driver:**
+
+Run the installer. When prompted, click **Install Virtual Camera Driver** and approve the UAC dialog.
+
+```bash
+# Verify the driver installed correctly (PowerShell)
+Get-PnpDevice | Where-Object { $_.FriendlyName -like "*CamLoop*" }
+```
+
+You should see a device named **CamLoop Virtual Camera** with status `OK`.
+
+**macOS — grant permissions:**
+
+Open CamLoop from your Applications folder. When prompted, go to:
+
+```
+System Settings > Privacy & Security > Camera
+```
+
+Toggle CamLoop to **On**.
+
+<Checkpoint>
+Open your system camera app (Windows Camera or macOS FaceTime). Can you select CamLoop Virtual Camera from the camera picker dropdown?
+<Answer>Yes — CamLoop Virtual Camera appears as a selectable camera option in the picker list</Answer>
+</Checkpoint>
+
+## Step 2: Record Your 30-Second Loop Video (10–25 min)
+
+You'll record a short clip of yourself sitting still and looking natural. Thirty seconds is enough — the loop is seamless when done right.
+
+**Set up your shot:**
+
+Sit in your normal meeting position. Use the same lighting you use in real calls. Keep your background consistent.
+
+**Record using CamLoop's built-in recorder:**
+
+1. Open CamLoop and click **Record Loop**.
+2. Click **Start** — a 5-second countdown begins.
+3. Sit naturally for 30 seconds. Breathe slowly. Occasional small movements (blinking, slight head nods) make the loop look alive.
+4. Click **Stop**. CamLoop saves the file as `my-loop.mp4` in your Videos folder.
+
+**What bad looks like:** You record yourself perfectly still for 30 seconds. The loop looks robotic and people notice the freeze.
+
+**What good looks like:** You blink, shift weight slightly, glance down once. The loop feels like a live feed.
+
+**Trim the clip so it loops cleanly:**
+
+```bash
+# macOS/Linux — trim first and last 1 second to remove motion artifacts
+ffmpeg -i my-loop.mp4 -ss 1 -to 29 -c copy my-loop-trimmed.mp4
+```
+
+```powershell
+# Windows — same command works if ffmpeg is installed via winget
+winget install ffmpeg
+ffmpeg -i my-loop.mp4 -ss 1 -to 29 -c copy my-loop-trimmed.mp4
+```
+
+Rename the trimmed file back to `my-loop.mp4` before the next step.
+
+## Step 3: Import and Configure the Loop in CamLoop (25–40 min)
+
+You'll see CamLoop's output preview showing your looping video before it touches any meeting app.
+
+**Import your video:**
+
+1. In CamLoop, click **Import Video**.
+2. Select `my-loop.mp4`.
+3. The preview window on the right shows your loop playing immediately.
+
+**Configure output settings:**
+
+Click the **Settings** gear icon and match these values:
+
+```json
+{
+  "source": "my-loop.mp4",
+  "loop": true,
+  "audio": "mute",
+  "output_device": "CamLoop Virtual Camera",
+  "resolution": "1280x720",
+  "fps": 30
+}
+```
+
+Set **Audio** to `mute` — you don't want your video's ambient sound leaking into the call.
+
+Set **Resolution** to `1280x720`. Higher resolutions cause lag on most laptops.
+
+**Start the virtual feed:**
+
+Click the large **Go Live** button. The status bar turns green and reads **Broadcasting**.
+
+<Checkpoint>
+In the CamLoop preview panel, is the video looping smoothly with no visible jump cut between the end and the beginning of the clip?
+<Answer>Yes — the video restarts without a visible cut or freeze between loops</Answer>
+</Checkpoint>
+
+## Step 4: Set CamLoop as Your Camera in Zoom / Teams / Meet (40–55 min)
+
+Each app needs to be pointed at CamLoop Virtual Camera instead of your real webcam.
+
+**Zoom:**
+
+```
+Settings > Video > Camera > select "CamLoop Virtual Camera"
+```
+
+Click **Test Video** — you'll see your loop playing in Zoom's preview.
+
+**Microsoft Teams:**
+
+```
+Settings (three dots) > Devices > Camera > select "CamLoop Virtual Camera"
+```
+
+**Google Meet:**
+
+```
+Three dots > Settings > Video > Camera > select "CamLoop Virtual Camera"
+```
+
+**Join a test call to confirm:**
+
+Use Zoom's built-in test meeting at [https://zoom.us/test](https://zoom.us/test). You'll see your looping video exactly as other participants see it.
+
+```bash
+# Quick sanity check — list all camera devices on macOS
+system_profiler SPCameraDataType | grep "Model ID"
+# CamLoop Virtual Camera should appear in the output
+```
+
+```powershell
+# Windows equivalent
+Get-PnpDevice -Class Camera | Select-Object FriendlyName, Status
+```
+
+**Add a hotkey to toggle the loop on/off:**
+
+In CamLoop Settings, go to **Hotkeys** and set:
+
+```
+Toggle Loop On/Off:  Ctrl + Shift + L   (Windows)
+Toggle Loop On/Off:  Cmd  + Shift + L   (macOS)
+```
+
+Press the hotkey to pause the loop and your real webcam feed resumes instantly.
+
+<Checkpoint>
+Join the Zoom test meeting at zoom.us/test. Does the video preview show your pre-recorded loop — not a live feed from your webcam?
+<Answer>Yes — the test meeting preview shows the looping video, not the live webcam</Answer>
+</Checkpoint>
+
+## Step 5: Ship It (55–60 min)
+
+**Run one final live check:**
+
+1. Start a real meeting (or ask a trusted colleague to join a quick test call).
+2. Enable your camera — they see your loop.
+3. Press your hotkey to pause the loop — your live feed comes back.
+4. Press the hotkey again — back to the loop.
+
+**Autostart CamLoop with your computer:**
+
+```bash
+# macOS — add to Login Items
+System Settings > General > Login Items > + > select CamLoop
+```
+
+```powershell
+# Windows — add to startup folder
+$path = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Startup"
+Copy-Item "C:\Program Files\CamLoop\CamLoop.exe" "$path\CamLoop.lnk"
+```
+
+🎉 CamLoop is live. Your virtual camera is configured, your loop runs on startup, and your hotkey lets you switch between loop and live in under a second. Step away from your desk — you've earned it.
+
+## 🎁 Bonus
+
+- **Record multiple loops** — one for focused listening, one with occasional nodding, one for a different background — and switch between them inside CamLoop without leaving the meeting.
+- **Add a subtle background blur** to your loop during recording using your webcam software (Logitech Capture, OBS) so the loop matches any virtual background you use in real calls.
+- **Trigger the loop automatically** using a stream deck button or keyboard macro tool (AutoHotkey on Windows, Keyboard Maestro on macOS) so you never need to reach for the mouse mid-meeting.
+
+## 📚 Next Steps
+
+<NextStep slug="obs-virtual-camera-advanced" />
+
+## 🔗 Resources
+
+- [CamLoop official site and download](https://camloop.app)
+- [Zoom camera settings documentation](https://support.zoom.us/hc/en-us/articles/201362353)
+- [FFmpeg download and install guide](https://ffmpeg.org/download.html)
+- [OBS Studio as an alternative virtual camera](https://obsproject.com)
+- [AutoHotkey for Windows hotkey automation](https://www.autohotkey.com)
