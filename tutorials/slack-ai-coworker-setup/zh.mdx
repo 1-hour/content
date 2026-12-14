@@ -1,0 +1,258 @@
+---
+title: "1 小时在 Slack 里搭一个 AI 同事"
+description: "60 分钟、零代码，给 Slack 工作区配一个 AI 助手：代写回复、总结长串消息、把聊天变成任务。"
+---
+
+团队运维频道是个死循环：每周一同样五个问题，200 条消息的长串没人回头再看，行动项到周五就蒸发了。你缺的不是又一个工具，而是一个不会忘事的同事。
+
+这一小时结束时，你会有一个住在 Slack 里的 AI 助手：用团队的口吻回答日常问题，把一团乱麻的消息串压成三条要点的决策摘要，还能在有人打勾时自动建任务。不用提工程需求单。
+
+## 🎯 成果展示
+
+一个名为 `#ai-lab` 的私有频道，外加一条置顶的「AI 同事说明」，用来教会助手你的规矩。然后在其上跑三个自动化：
+
+1. **随便问**——同事打一个问题，助手依据置顶说明和频道历史作答。
+2. **周一摘要**——定时提示收集状态更新，一条命令把消息串压缩成决策、卡点、责任人。
+3. **打勾即任务**——任何人在消息上打 ✅，任务表格里就多出一行，带上原文、作者和链接。
+
+这是第一天的目标产出：
+
+```markdown
+**#team-ops digest — Mon 09:32**
+
+Decisions
+- Ship the pricing page A/B test Thursday, not Monday (waiting on legal copy).
+
+Blockers
+- Design review stuck: @maya needs the brand assets from the agency (2 days late).
+
+Owners this week
+- @dan → chase agency assets, due Tue
+- @maya → finalize review, due Wed
+- @ops → publish changelog, due Thu
+
+Nothing else needs a decision today. 14 updates read, 3 matter.
+```
+
+最后一行才是重点：读了 14 条更新，3 条有用。
+
+## ⏱️ 时间分配
+
+<TimeBlock start="0" end="10" title="安装助手并锁定权限" />
+<TimeBlock start="10" end="25" title="撰写 AI 同事说明" />
+<TimeBlock start="25" end="40" title="自动化周一摘要" />
+<TimeBlock start="40" end="55" title="把表情回应变成任务" />
+<TimeBlock start="55" end="60" title="交付给团队" />
+
+## 📋 前置条件
+
+- 一个你能建频道、装应用的 Slack 工作区（或者有位管理员同事愿意批一次申请）。
+- 你选定的 AI 服务商免费账号——Slack 版 Claude 和 Slack 版 ChatGPT 都能用；本教程用 Claude。
+- 一个免费的 Zapier 账号（仅第 4 步需要）。
+- 一个 Google 账号，用于任务表格。
+- 合理的预期：这个助手只读你给它看的东西。它不会读心，也绝不该成为决策唯一的存放处。
+
+## 第 1 步：在沙盒频道里安装助手（0–10 分钟）
+
+**成功的样子：** Slack 侧边栏多了一个新应用，私信里会回你话，并且在一个私有频道里只在被 @ 时才发言。
+
+先建沙盒，别在线上频道里做测试：
+
+```bash
+# Type these into any Slack message box, one at a time.
+# 1. Create the private test channel
+/create-channel ai-lab
+
+# 2. Open the app directory and search for the assistant
+/apps
+
+# 3. After installing, add it to the channel (never the whole workspace)
+/invite @Claude
+```
+
+如果 `/apps` 提示工作区限制了应用安装，你会看到一个「请求批准」按钮。点它，附一行上下文说明——管理员知道范围只限一个私有频道，批得更快。
+
+接着有意识地划定权限边界。打开该应用在 Slack 里的设置（点侧边栏里的应用名，再点设置图标），确认两件事：
+
+- 它**只能**读取被邀请进入的频道，而不是整个工作区。
+- 没有指令时它不能往频道里发消息。
+
+马上测一下边界：让它总结一个它从未被邀请进的频道。权限正确的应用会说无权访问。还能答上来的应用就是权限过大——卸掉，重新按单频道范围安装。
+
+<Checkpoint>
+怎样证明助手只能看到你邀请它进入的频道？
+<Answer>只把它邀请进一个私有频道，再让它总结另一个频道。如果它拒绝或表示无权访问，权限范围就是对的。</Answer>
+</Checkpoint>
+
+## 第 2 步：撰写 AI 同事说明（10–25 分钟）
+
+**成功的样子：** `#ai-lab` 里有一条置顶文档，并且同一个问题隔两周问两次，答案一致。
+
+糟糕的版本长这样：
+
+```markdown
+You are a helpful assistant. Be concise and friendly.
+```
+
+这份说明只能产出一个通用聊天机器人。每个回答都像陌生人说的——因为它就是。下面是真正管用的版本：
+
+```markdown
+# Team Ops AI Coworker Brief
+
+## Role
+You are the ops assistant for a 12-person team. You are precise, calm,
+and allergic to vagueness. When something is unclear, you ask one
+short question instead of guessing.
+
+## What you answer
+- Onboarding questions (tool access, where docs live, who owns what)
+- Status summaries from long threads
+- Draft replies to routine external emails
+
+## What you never do
+- Never approve spending, discounts, or contracts.
+- Never state a deadline that isn't written in this channel.
+- Never speak for a person. Draft in first person only when asked.
+
+## House style
+- Bullets over paragraphs. Max 3 bullets per answer.
+- Lead with the answer, then the reason.
+- Numbers with units. Dates as Mon 14 Apr. No "soon", no "ASAP".
+
+## Escalation
+If the question involves money, legal, or a customer escalation,
+reply with: Route to @ops-lead — outside my lane.
+```
+
+把它贴进频道、置顶，并在置顶消息顶部加一句：*每次回答前先读这份说明。*
+
+然后在实践中把它钉住。在 `#ai-lab` 里发：
+
+```markdown
+@Claude Read the pinned brief. Then answer: where do we keep
+the brand assets, and who owns the pricing page?
+```
+
+如果它编了个路径或责任人，说明你的说明缺事实，而不是缺智能。补一个 `## Facts` 段落，列出真实位置和责任人，再测。通常两轮就够了。
+
+起决定作用的三条原则：
+
+- **事实胜过指令。** 每个错误答案都是缺事实，而不是提示词写得差。
+- **把禁令写明白。** 「绝不说出本频道里没写的截止日期」比「要准确」更能止损。
+- **控制在一屏以内。** 没人愿意往下滚的说明，就没人会遵守。
+
+## 第 3 步：自动化周一摘要（25–40 分钟）
+
+**成功的样子：** 每周一 09:00，`#team-ops` 里出现一条征集更新的提示；09:30，助手发出带决策、卡点、责任人的摘要。
+
+打开 Slack 的 Workflow Builder：点工作区名，依次点 **Tools**、**Workflow Builder**、**Create Workflow**。建两步：
+
+- **触发器：** On a schedule——每周一 09:00，在 `#team-ops`。
+- **步骤：** 向 `#team-ops` 发送下面这段提示。
+
+```markdown
+Monday check-in. Reply in this thread before 09:30 with three lines:
+
+1. Shipped since last Monday:
+2. Shipping this week:
+3. Stuck on:
+
+No essays. If you're blocked, name the person who can unblock you.
+```
+
+为 09:30 复制一份工作流并加句催促，然后加上摘要步骤：
+
+```markdown
+@Claude Summarize this thread using the pinned brief format:
+Decisions, Blockers, Owners this week. Max 3 bullets each.
+Owner lines need a name and a due date. End with one line:
+"Nothing else needs a decision today."
+```
+
+把这条消息置顶，方便一键调用，并在本周手动跑一次，让团队先看到产出，再变成惯例。
+
+关于输出里的诚实：助手只知道消息串里的内容。如果有人回「还在弄」，摘要就会原样写「还在弄」——这是优点。含糊的输入会变成看得见的含糊输出，而这正是修输入的办法。
+
+<Checkpoint>
+摘要跑出来了，但每条责任人都写着「未分配」。真正的问题在哪？
+<Answer>团队回复里没写人名和日期。改提示模板，而不是改助手——要求每条更新都带一个责任人和一个截止日期。</Answer>
+</Checkpoint>
+
+## 第 4 步：把表情回应变成任务（40–55 分钟）
+
+**成功的样子：** 你在 `#team-ops` 任何一条消息上打 ✅，约一分钟后 Google 表格里多出一行，含任务原文、作者、打勾的人，以及回到该消息的链接。
+
+聊天从此不再是记忆黑洞。打开 Zapier，新建一个 Zap：
+
+- **触发器：** Slack → New Reaction Added。连接工作区，选 `#team-ops`，把表情过滤设为对勾 emoji。
+- **动作：** Google Sheets → Create Spreadsheet Row。选你的任务表。
+- **测试：** 正式开启前它会带你走一遍真实样本。
+
+表格正好设四列：
+
+```text
+Task | Requested by | Added | Link
+```
+
+字段这样映射：
+
+```text
+Task          -> Message Text
+Requested by  -> Message Author (username)
+Added         -> Zapier timestamp
+Link          -> Message Permalink
+```
+
+然后做一次实跑。在 `#team-ops` 的真实消息上打 ✅，盯住三种失败情形：
+
+- **毫无反应：** Zap 还在草稿状态，或者过滤设成了别的 emoji。
+- **重复行：** 有人打了两次勾。加一个基于消息时间戳的过滤步骤，或者干脆接受它、每周删一次重复——12 人的团队，删除只要十秒。
+- **没有文字的行：** 原消息是图片或文件。行照样会建，手动补上上下文。
+
+用大白话把规矩告诉团队：*希望它变成真任务，就打 ✅。别的都不算。* 一个 emoji，一个含义，零会议。
+
+<Checkpoint>
+你在同一条消息上打了两次 ✅，得到两行一模一样的数据。自动化坏了吗？
+<Answer>没有。每次回应都会触发一次，重复来自打了两次勾。删掉多余那行，或加一个按消息时间戳去重的过滤步骤。</Answer>
+</Checkpoint>
+
+## 第 5 步：交付（55–60 分钟）
+
+五分钟内从沙盒切换到实战：
+
+1. 把 `#ai-lab` 改成团队真会用的名字，或者留作练手区，另把助手邀请进 `#team-ops`。
+2. 在 `#team-ops` 置顶 AI 同事说明和摘要命令。
+3. 打开周工作流和表情回应 Zap。
+4. 发布下面的公告。
+
+```markdown
+Two changes in #team-ops starting today:
+
+1. React with ✅ on any message you want to become a real task.
+   It lands in the Task Log sheet within a minute. Nothing else counts.
+
+2. Monday 09:00 there's a three-line check-in. 09:30 the assistant
+   posts a summary: decisions, blockers, owners. Reply in the thread
+   by 09:30 or you're not in the summary.
+
+Questions about how it works? Ask in the thread below.
+```
+
+🎉 你现在有了这样一个 Slack 工作区：日常问题有人答，消息串压成决策，任务跑不掉。这大约相当于每周给团队省下 90 分钟的复制粘贴。
+
+## 🎁 进阶挑战
+
+- **自动起草回复。** 回长邮件前，先把它贴给助手，要一份三句话的本色风格草稿，再自己改。不少团队反馈，日常邮件回复时间大约缩短了一半。
+- **每周任务清理。** 加一个周五工作流，把任务表里仍标为未完成的每一行都发出来，别让任务烂掉。一条消息，一次提醒，零催促。
+- **用说明做入职。** 新人第一天问助手「在哪里申请工具权限」，而不是来打断你。事实段落保持更新，入职就能自己跑起来。
+
+## 📚 下一步学什么
+
+<NextStep slug="slack-workflow-builder-basics" />
+<NextStep slug="ai-meeting-notes-automation" />
+
+## 🔗 扩展资源
+
+- [Slack Help Center—Workflow Builder](https://slack.com/help/articles/360035692513-Guide-to-Workflow-Builder)——定时触发器与消息步骤的官方指南。
+- [Claude app for Slack](https://slack.com/marketplace/A08SF47R6P4-claude)——安装页与权限模型。
+- [Zapier—Slack integrations](https://zapier.com/apps/slack/integrations)——含 New

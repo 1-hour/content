@@ -1,0 +1,260 @@
+---
+title: "1 Hour to an AI Coworker in Slack"
+description: "Give your Slack workspace an AI assistant that drafts replies, summarizes threads, and turns chat into tasks—in 60 minutes, no code."
+---
+
+Your team's ops channel is a loop: the same five questions every Monday, a 200-message thread nobody re-reads, and action items that vanish by Friday. You don't need another tool—you need a coworker who never forgets.
+
+By the end of this hour, you'll have an AI assistant living inside Slack that answers routine questions in your team's voice, turns a messy thread into a three-bullet decision summary, and files tasks automatically when someone reacts with a checkmark. No engineering ticket required.
+
+## 🎯 What You'll Build
+
+A private channel called `#ai-lab` plus a pinned "AI Coworker Brief" that teaches the assistant your rules. Then three automations running on top of it:
+
+1. **Ask-anything**—a teammate types a question, the assistant answers using your pinned brief and the channel history.
+2. **Monday digest**—a scheduled prompt collects status updates, and one command compresses the thread into decisions, blockers, and owners.
+3. **Reaction to task**—anyone reacts with ✅ on a message, and a row appears in your task spreadsheet with the text, author, and link.
+
+Here's the output you're aiming for on day one:
+
+```markdown
+**#team-ops digest — Mon 09:32**
+
+Decisions
+- Ship the pricing page A/B test Thursday, not Monday (waiting on legal copy).
+
+Blockers
+- Design review stuck: @maya needs the brand assets from the agency (2 days late).
+
+Owners this week
+- @dan → chase agency assets, due Tue
+- @maya → finalize review, due Wed
+- @ops → publish changelog, due Thu
+
+Nothing else needs a decision today. 14 updates read, 3 matter.
+```
+
+That last line is the whole point: 14 updates read, 3 matter.
+
+## ⏱️ Time Breakdown
+
+<TimeBlock start="0" end="10" title="Install the assistant and lock its permissions" />
+<TimeBlock start="10" end="25" title="Write the AI Coworker Brief" />
+<TimeBlock start="25" end="40" title="Automate the Monday digest" />
+<TimeBlock start="40" end="55" title="Turn reactions into tasks" />
+<TimeBlock start="55" end="60" title="Ship it to the team" />
+
+## 📋 Prerequisites
+
+- A Slack workspace where you can create channels and install apps (or a teammate who's an admin and will approve one request).
+- A free account on the AI provider you pick—the Claude app for Slack or the ChatGPT app for Slack both work; this tutorial uses Claude.
+- A free Zapier account (for Step 4 only).
+- A Google account for the task spreadsheet.
+- Realistic expectations: this assistant reads what you show it. It is not a mind reader, and it should never be the only place decisions live.
+
+## Step 1: Install the assistant in a sandbox channel (0–10 min)
+
+**What you'll see when this works:** a new app in your Slack sidebar that answers you in a direct message, and a private channel where it replies only when mentioned.
+
+Create the sandbox first so you never test in a live channel:
+
+```bash
+# Type these into any Slack message box, one at a time.
+# 1. Create the private test channel
+/create-channel ai-lab
+
+# 2. Open the app directory and search for the assistant
+/apps
+
+# 3. After installing, add it to the channel (never the whole workspace)
+/invite @Claude
+```
+
+If `/apps` says your workspace restricts app installs, you'll see a "Request approval" button instead. Send it with one line of context—admins approve faster when they know it's scoped to a single private channel.
+
+Now set the permission boundary on purpose. Open the app's settings in Slack (click the app name in the sidebar, then the settings icon) and confirm two things:
+
+- It can read **only** channels it's been invited to—not your whole workspace.
+- It cannot post to channels without being asked.
+
+Test the boundary immediately by asking it to summarize a channel it was never invited to. A correctly scoped app says it has no access. An app that answers anyway is over-permissioned—remove it and reinstall scoped to one channel.
+
+<Checkpoint>
+How do you prove the assistant can only see channels you invited it to?
+<Answer>Invite it to one private channel only, then ask it to summarize a different channel. If it refuses or says it has no access, the permission scope is correct.</Answer>
+</Checkpoint>
+
+## Step 2: Write the AI Coworker Brief (10–25 min)
+
+**What you'll see when this works:** a pinned document in `#ai-lab`, and an assistant that gives the same answer to the same question two weeks in a row.
+
+Here's what bad looks like:
+
+```markdown
+You are a helpful assistant. Be concise and friendly.
+```
+
+That brief produces a generic chatbot. Every answer sounds like a stranger, because it is one. Now the version that actually works:
+
+```markdown
+# Team Ops AI Coworker Brief
+
+## Role
+You are the ops assistant for a 12-person team. You are precise, calm,
+and allergic to vagueness. When something is unclear, you ask one
+short question instead of guessing.
+
+## What you answer
+- Onboarding questions (tool access, where docs live, who owns what)
+- Status summaries from long threads
+- Draft replies to routine external emails
+
+## What you never do
+- Never approve spending, discounts, or contracts.
+- Never state a deadline that isn't written in this channel.
+- Never speak for a person. Draft in first person only when asked.
+
+## House style
+- Bullets over paragraphs. Max 3 bullets per answer.
+- Lead with the answer, then the reason.
+- Numbers with units. Dates as Mon 14 Apr. No "soon", no "ASAP".
+
+## Escalation
+If the question involves money, legal, or a customer escalation,
+reply with: Route to @ops-lead — outside my lane.
+```
+
+Paste this into the channel, pin it, and add one line at the top of the pinned message: *Read this brief before every answer.*
+
+Then anchor it in practice. In `#ai-lab`, send:
+
+```markdown
+@Claude Read the pinned brief. Then answer: where do we keep
+the brand assets, and who owns the pricing page?
+```
+
+If it invents a path or an owner, your brief is missing facts, not intelligence. Add a `## Facts` section listing real locations and owners, and re-test. Two rounds of this is usually enough.
+
+Three rules that make the difference:
+
+- **Facts beat instructions.** Every wrong answer is a missing fact, not a bad prompt.
+- **Name the ban list.** "Never state a deadline" prevents more damage than "be accurate".
+- **Keep it under one screen.** A brief nobody scrolls is a brief nobody follows.
+
+## Step 3: Automate the Monday digest (25–40 min)
+
+**What you'll see when this works:** at 09:00 every Monday, a prompt lands in `#team-ops` asking for updates, and at 09:30 the assistant posts a summary with decisions, blockers, and owners.
+
+Open Slack's Workflow Builder: click your workspace name, then **Tools**, then **Workflow Builder**, then **Create Workflow**. Build two steps:
+
+- **Trigger:** On a schedule—every Monday, 09:00, in `#team-ops`.
+- **Step:** Send a message to `#team-ops` with the prompt below.
+
+```markdown
+Monday check-in. Reply in this thread before 09:30 with three lines:
+
+1. Shipped since last Monday:
+2. Shipping this week:
+3. Stuck on:
+
+No essays. If you're blocked, name the person who can unblock you.
+```
+
+Duplicate the workflow for 09:30 with a nudge, then add the summary step:
+
+```markdown
+@Claude Summarize this thread using the pinned brief format:
+Decisions, Blockers, Owners this week. Max 3 bullets each.
+Owner lines need a name and a due date. End with one line:
+"Nothing else needs a decision today."
+```
+
+Pin that message so it's one click away, and run it once by hand this week so the team sees the output before it becomes ritual.
+
+A note on honesty in the output: the assistant only knows what's in the thread. If somebody replies with "still working on stuff", the summary will say exactly that—and that's a feature. Vague input becomes visible vague output, which is how you fix the input.
+
+<Checkpoint>
+The digest ran, but every owner line says "unassigned". What is the actual problem?
+<Answer>The team replies without names or dates. Fix the prompt template, not the assistant—require one name and one due date per update.</Answer>
+</Checkpoint>
+
+## Step 4: Turn reactions into tasks (40–55 min)
+
+**What you'll see when this works:** you react with ✅ on any message in `#team-ops`, and about a minute later a new row appears in a Google Sheet with the task text, who wrote it, who reacted, and a link back to the message.
+
+This is where chat stops being a memory hole. Open Zapier and create a Zap:
+
+- **Trigger:** Slack → New Reaction Added. Connect your workspace, pick `#team-ops`, and set the reaction filter to the checkmark emoji.
+- **Action:** Google Sheets → Create Spreadsheet Row. Pick your task sheet.
+- **Test:** it walks you through a real sample before you turn it on.
+
+Set up the sheet with exactly four columns:
+
+```text
+Task | Requested by | Added | Link
+```
+
+Map the fields like this:
+
+```text
+Task          -> Message Text
+Requested by  -> Message Author (username)
+Added         -> Zapier timestamp
+Link          -> Message Permalink
+```
+
+Then run a live test. React with ✅ on a real message in `#team-ops`. Watch for three failure modes:
+
+- **Nothing happens:** the Zap is still in draft, or the reaction filter is set to a different emoji.
+- **Duplicate rows:** someone reacted twice. Add a filter step on the message timestamp, or just accept it and delete dupes weekly—for a 12-person team, deleting takes ten seconds.
+- **Rows with no text:** the message was an image or a file upload. The row still gets created; paste the context in manually.
+
+Tell the team the rule in plain language: *react with ✅ when you want it to become a real task. Nothing else counts.* One emoji, one meaning, zero meetings.
+
+<Checkpoint>
+You reacted with ✅ twice on the same message and got two identical rows. Is the automation broken?
+<Answer>No. Each reaction fires once, so duplicates come from reacting twice. Delete the extra row, or add a filter step to dedupe by message timestamp.</Answer>
+</Checkpoint>
+
+## Step 5: Ship It (55–60 min)
+
+Move from sandbox to the real thing in five minutes:
+
+1. Rename `#ai-lab` to something the team will actually use, or keep it as the training ground and invite the assistant to `#team-ops`.
+2. Pin the AI Coworker Brief and the digest command in `#team-ops`.
+3. Turn on the Monday workflow and the reaction Zap.
+4. Post the announcement below.
+
+```markdown
+Two changes in #team-ops starting today:
+
+1. React with ✅ on any message you want to become a real task.
+   It lands in the Task Log sheet within a minute. Nothing else counts.
+
+2. Monday 09:00 there's a three-line check-in. 09:30 the assistant
+   posts a summary: decisions, blockers, owners. Reply in the thread
+   by 09:30 or you're not in the summary.
+
+Questions about how it works? Ask in the thread below.
+```
+
+🎉 You now have a Slack workspace where routine questions get answered, threads compress into decisions, and tasks can't disappear. That's roughly 90 minutes of copy-paste work per week back in your team's pocket.
+
+## 🎁 Bonus
+
+- **Auto-draft your replies.** Before answering a long external email, paste it into the assistant and ask for a three-sentence draft in your house style, then edit. Teams report cutting reply time roughly in half on routine mail.
+- **Weekly task hygiene.** Add a Friday workflow that posts every row in the Task Log still marked open, so nothing rots. One message, one nudge, zero nagging.
+- **Onboard with the brief.** New hires ask the assistant "where do I request tool access" on day one instead of interrupting you. Keep the facts section current and onboarding runs itself.
+
+## 📚 Next Steps
+
+<NextStep slug="slack-workflow-builder-basics" />
+<NextStep slug="ai-meeting-notes-automation" />
+
+## 🔗 Resources
+
+- [Slack Help Center—Workflow Builder](https://slack.com/help/articles/360035692513-Guide-to-Workflow-Builder)—official guide to scheduled triggers and message steps.
+- [Claude app for Slack](https://slack.com/marketplace/A08SF47R6P4-claude)—install page and permission model.
+- [Zapier—Slack integrations](https://zapier.com/apps/slack/integrations)—triggers including New Reaction Added.
+- [Slack API—Message formatting](https://api.slack.com/reference/surfaces/formatting)—the markdown that actually renders in Slack.
+- [Anthropic prompt engineering overview](https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/overview)—why the brief in Step 2 is structured the way it is.
