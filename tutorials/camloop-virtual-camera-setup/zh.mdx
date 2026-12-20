@@ -1,246 +1,141 @@
 ---
 title: "1 小时上手 CamLoop 虚拟摄像头，会议摸鱼不露馅"
-description: "配置 CamLoop，让你在会议中途离开座位也不会被发现——用预录视频循环替代实时摄像头，完美应对 Zoom、Teams、Meet。"
+description: "在 Mac 上配置 CamLoop：批准摄像头扩展、录制一段自然的循环视频、在 Zoom/Meet/Teams/Slack 里实测离席与回场——你的声音全程保持在线。"
 ---
 
-读完这份教程，你将完成 CamLoop 的安装与配置，录制一段循环播放的"在场视频"，并在 Zoom、Teams 或 Meet 中完成测试——去倒杯咖啡、伸个懒腰、开门签收快递，都不会留下"摄像头已关闭"的尴尬灰框。
+读完这份教程，你将完成 CamLoop 的安装与批准、在会议软件里选好摄像头、录一段可信的循环视频，并在真实通话里完成实战测试——去倒杯咖啡、伸个懒腰、开门签收快递，都不会留下"摄像头已关闭"的尴尬灰框。
 
 ## 🎯 成果展示
 
-搭建一套虚拟摄像头方案，让会议软件收到的始终是你"专注坐在桌前"的预录循环视频，而非真实画面。
+在 Mac 上搭一套虚拟摄像头：播放一段你看起来"始终在场"的无缝循环视频，而你的真实声音持续在线。对所有参会者来说，你一直都在。
 
-**做得差是什么样：** 你关掉摄像头，会议主持人看到一个灰色方块加姓名首字母，所有人都知道你消失了。
+**做得差是什么样：** 你关掉摄像头，所有人看到一个灰色方块加姓名首字母——你消失了，大家都知道。
 
-**做得好是什么样：** 循环视频持续播放，你看起来全程在线，没人察觉。
+**做得好是什么样：** 循环视频在播，你的声音在响，没人发现你离开过。
 
-以下是你最终会生成的 CamLoop 配置文件：
+CamLoop 有两点是大多数"假摄像头"方案做不到的：
 
-```json
-{
-  "source": "my-loop.mp4",
-  "loop": true,
-  "audio": "mute",
-  "output_device": "CamLoop Virtual Camera",
-  "resolution": "1280x720",
-  "fps": 30
-}
-```
+- **音频从不循环。** CamLoop 只接管视频，你的声音实时透传——循环画面盖着你的摄像头时，你照样能应答问题。
+- **回场是精心设计的。** 你回来落座时，CamLoop 会等待一帧干净、曝光良好的画面，并用残影叠层帮你对齐姿势——观众永远看不到你"刚坐下来"的狼狈瞬间。
 
 ## ⏱️ 时间分配
 
-<TimeBlock start="0" end="10" title="安装 CamLoop 和虚拟摄像头驱动" />
-<TimeBlock start="10" end="25" title="录制 30 秒循环视频" />
-<TimeBlock start="25" end="40" title="在 CamLoop 中导入并配置循环" />
-<TimeBlock start="40" end="55" title="在 Zoom / Teams / Meet 中切换到 CamLoop" />
-<TimeBlock start="55" end="60" title="上线前实测收工" />
+<TimeBlock start="0" end="10" title="安装 CamLoop 并批准摄像头扩展" />
+<TimeBlock start="10" end="20" title="在 Zoom / Meet / Teams / Slack 中选择 CamLoop" />
+<TimeBlock start="20" end="35" title="录制一段可信的循环视频" />
+<TimeBlock start="35" end="50" title="实战测试：离席与干净回场" />
+<TimeBlock start="50" end="60" title="打磨：循环样式、开机启动与默认设置" />
 
 ## 📋 前置条件
 
-- Windows 10/11 或 macOS 12+ 电脑
+- 一台 **macOS 14 或更新**的 Mac（CamLoop 仅支持 Mac——Windows/Linux 目前只能排队等官方支持）
 - 可用的摄像头（内置即可）
-- 已安装 Zoom、Microsoft Teams 或 Google Meet
-- 至少 2 GB 可用磁盘空间
-- 无需任何视频剪辑经验
+- 已安装 Zoom、Google Meet、Slack 或 Microsoft Teams 任一
+- 就这些——无需任何视频剪辑经验
 
-## 第 1 步：安装 CamLoop 和虚拟摄像头驱动（0–10 分钟）
+## 第 1 步：安装 CamLoop 并批准摄像头扩展（0–10 分钟）
 
-完成后，你的系统设备列表中会出现一个名为"CamLoop Virtual Camera"的新摄像头。
+到 [camloop.app](https://camloop.app) 免费下载——无需绑卡。CamLoop 是菜单栏应用，经 Apple 公证，所有录制内容都只存在你的 Mac 上。
 
-**下载 CamLoop：**
+**先拖进"应用程序"文件夹。** 如果你直接从磁盘镜像打开了它，先拖进 /Applications——macOS 只允许从应用程序文件夹激活摄像头扩展。跳过的话 CamLoop 也会主动提出帮你移动。
 
-前往 [https://camloop.app](https://camloop.app)，点击 **Download Free**，选择对应操作系统版本（Windows 或 macOS）。
+**批准系统扩展。** 首次开启 CamLoop 时，macOS 会请求启用它的系统扩展——这一步决定了 CamLoop 能否出现在会议软件的摄像头列表里：
 
-**Windows — 安装驱动：**
+1. 提示出现时点 **打开系统设置**（或自己打开）。
+2. 进入 **通用 > 登录项与扩展**（部分 macOS 14 版本在"隐私与安全性"下）。
+3. 找到 **CamLoop** 并打开开关。需要时输入密码。
 
-运行安装程序，出现提示时点击 **Install Virtual Camera Driver**，在 UAC 弹窗中点击允许。
-
-```bash
-# 在 PowerShell 中验证驱动是否安装成功
-Get-PnpDevice | Where-Object { $_.FriendlyName -like "*CamLoop*" }
-```
-
-正常情况下会看到一台名为 **CamLoop Virtual Camera**、状态为 `OK` 的设备。
-
-**macOS — 授权权限：**
-
-从"应用程序"文件夹打开 CamLoop，出现提示后前往：
-
-```
-系统设置 > 隐私与安全性 > 摄像头
-```
-
-将 CamLoop 的开关拨到 **开启**。
+只需做一次。
 
 <Checkpoint>
-打开系统自带相机应用（Windows 相机或 macOS FaceTime）。能在摄像头选择下拉菜单中找到 CamLoop Virtual Camera 吗？
-<Answer>可以——CamLoop Virtual Camera 已出现在摄像头选择列表中</Answer>
+CamLoop 是否已在菜单栏运行，图标一眼能看出当前是 live 还是 looping？
+<Answer>是——菜单栏 CamLoop 图标可见，且能反映摄像头状态</Answer>
 </Checkpoint>
 
-## 第 2 步：录制 30 秒循环视频（10–25 分钟）
+## 第 2 步：在会议软件中选择 CamLoop（10–20 分钟）
 
-录一段你自然坐在桌前的短视频。30 秒已经足够——循环衔接处理得当就会天衣无缝。
+每个会议软件只需设置一次：
 
-**布置拍摄环境：**
+- **Zoom：** 设置 > 视频 > 摄像头 > **CamLoop**
+- **Google Meet：** 设置 > 视频 > 摄像头 > **CamLoop**
+- **Slack / Microsoft Teams：** 进入通话后打开摄像头菜单，选择 **CamLoop**
 
-坐回平时开会的位置，使用真实会议时的相同光线，保持背景一致。
+其他任何带摄像头选择器的应用同理。
 
-**使用 CamLoop 内置录制功能：**
-
-1. 打开 CamLoop，点击 **Record Loop**。
-2. 点击 **Start**，倒计时 5 秒后开始录制。
-3. 自然坐着 30 秒，呼吸放慢，偶尔眨眼、轻微点头——这些细微动作会让循环视频更像实时画面。
-4. 点击 **Stop**，CamLoop 自动将文件保存为视频文件夹中的 `my-loop.mp4`。
-
-**做得差是什么样：** 你录了 30 秒一动不动的画面，循环起来像是死机截图，很容易被看穿。
-
-**做得好是什么样：** 视频里你有眨眼、轻微挪动、偶尔低头，循环播放像极了实时直播。
-
-**裁剪视频让循环衔接更自然：**
-
-```bash
-# macOS/Linux — 去掉首尾各 1 秒，消除动作残影
-ffmpeg -i my-loop.mp4 -ss 1 -to 29 -c copy my-loop-trimmed.mp4
-```
-
-```powershell
-# Windows — 先通过 winget 安装 ffmpeg，再执行相同命令
-winget install ffmpeg
-ffmpeg -i my-loop.mp4 -ss 1 -to 29 -c copy my-loop-trimmed.mp4
-```
-
-裁剪完成后，将文件重命名回 `my-loop.mp4`，再进行下一步。
-
-## 第 3 步：在 CamLoop 中导入并配置循环（25–40 分钟）
-
-完成后，CamLoop 预览窗口会显示循环视频，此时还未进入任何会议软件。
-
-**导入视频：**
-
-1. 在 CamLoop 中点击 **Import Video**。
-2. 选择 `my-loop.mp4`。
-3. 右侧预览窗口立即开始播放循环。
-
-**配置输出参数：**
-
-点击 **Settings** 齿轮图标，按以下数值配置：
-
-```json
-{
-  "source": "my-loop.mp4",
-  "loop": true,
-  "audio": "mute",
-  "output_device": "CamLoop Virtual Camera",
-  "resolution": "1280x720",
-  "fps": 30
-}
-```
-
-**Audio** 设为 `mute`——避免视频中的环境音泄漏到通话里。
-
-**Resolution** 设为 `1280x720`——更高分辨率在大多数笔记本上会造成卡顿。
-
-**启动虚拟推流：**
-
-点击大按钮 **Go Live**，状态栏变绿并显示 **Broadcasting**。
+**如果列表里没有 CamLoop：** 会议软件只在启动时扫描摄像头。批准扩展之后，退出并重新打开会议软件，CamLoop 就会出现。
 
 <Checkpoint>
-在 CamLoop 预览面板中，视频循环是否流畅，片尾与片头之间看不到明显跳帧？
-<Answer>是的——视频重新开始时没有可见的跳帧或卡顿</Answer>
+打开会议软件的摄像头设置，CamLoop 是否已出现在列表中？
+<Answer>是——重启应用后 CamLoop 已可选</Answer>
 </Checkpoint>
 
-## 第 4 步：在 Zoom / Teams / Meet 中切换到 CamLoop（40–55 分钟）
+## 第 3 步：录制一段可信的循环视频（20–35 分钟）
 
-需要在每个会议应用中将摄像头从真实摄像头切换为 CamLoop Virtual Camera。
+这是最讲手艺的一步——循环要看起来像"你"，而不是"一段循环播放的视频"。
 
-**Zoom：**
+1. 在 CamLoop 中点 **Record**。首帧残影会叠在画面上——那就是你的对齐参照。
+2. 按平时开会的姿势坐好。录制会等画面干净、曝光正常后才开始，不会从黑帧起录。
+3. 自然坐几秒——呼吸、眨眼、可以轻微点头。然后停止。
 
-```
-设置 > 视频 > 摄像头 > 选择"CamLoop Virtual Camera"
-```
+**免费版**可保存 1 个视频片段、最长 10 秒——完成本教程绰绰有余。**Pro**（$49 一次性买断，或包含在 Setapp 订阅里）解锁不限片段数量与长度，还能直接导入现成视频。
 
-点击 **测试视频**，Zoom 预览中会显示你的循环视频。
+**做得差是什么样：** 录了一尊雕像。真实通话里没人这么坐。
 
-**Microsoft Teams：**
-
-```
-设置（三个点）> 设备 > 摄像头 > 选择"CamLoop Virtual Camera"
-```
-
-**Google Meet：**
-
-```
-三个点 > 设置 > 视频 > 摄像头 > 选择"CamLoop Virtual Camera"
-```
-
-**加入测试会议确认效果：**
-
-使用 Zoom 内置测试会议 [https://zoom.us/test](https://zoom.us/test)，你会看到其他参会者所见的循环视频画面。
-
-```bash
-# 快速验证——列出 macOS 上所有摄像头设备
-system_profiler SPCameraDataType | grep "Model ID"
-# 输出中应包含 CamLoop Virtual Camera
-```
-
-```powershell
-# Windows 等效命令
-Get-PnpDevice -Class Camera | Select-Object FriendlyName, Status
-```
-
-**设置快捷键切换循环开关：**
-
-在 CamLoop 设置中进入 **Hotkeys**，配置如下：
-
-```
-切换循环开/关：  Ctrl + Shift + L   （Windows）
-切换循环开/关：  Cmd  + Shift + L   （macOS）
-```
-
-按下快捷键暂停循环后，实时摄像头画面会立即恢复。
+**做得好是什么样：** 微动作——眨眼、重心微移、偶尔低头看一眼。CamLoop 默认的 **ping-pong（往返）** 循环样式会先正放再倒放，首尾永远无缝衔接，看不出剪辑点。
 
 <Checkpoint>
-进入 zoom.us/test 测试会议，视频预览显示的是预录循环视频，而非来自摄像头的实时画面吗？
-<Answer>是的——测试会议预览显示的是循环视频，不是实时画面</Answer>
+在 CamLoop 中回放片段。循环重新开始时是否看不到跳帧？
+<Answer>是——ping-pong 往返循环在两端都无缝反转</Answer>
 </Checkpoint>
 
-## 第 5 步：上线收工（55–60 分钟）
+## 第 4 步：实战测试——离席与回场（35–50 分钟）
 
-**做最后一次实战检验：**
+发起一个测试通话——Zoom 内置测试会议 [zoom.us/test](https://zoom.us/test) 再合适不过。
 
-1. 发起一个真实会议（或请信任的同事配合做个快速测试）。
-2. 开启摄像头——对方看到的是你的循环视频。
-3. 按快捷键暂停循环——实时画面恢复。
-4. 再按一次快捷键——回到循环视频。
+**离席：**
 
-**设置 CamLoop 开机自启：**
+- **免费版：** 从 CamLoop 的菜单栏菜单里执行"离开/返回"。
+- **Pro：** 一个全局快捷键——默认 **⌃⌥L**，可完全自定义。每次切换都有安静的 toast 确认。
 
-```bash
-# macOS — 添加到登录项
-系统设置 > 通用 > 登录项 > + > 选择 CamLoop
-```
+循环画面接管摄像头。你的音频持续透传——嘴别停。
 
-```powershell
-# Windows — 添加到启动文件夹
-$path = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Startup"
-Copy-Item "C:\Program Files\CamLoop\CamLoop.exe" "$path\CamLoop.lnk"
-```
+**回场：** 坐好后再次按快捷键（或菜单里的返回）。CamLoop 会盯着你的实时画面，等到一帧干净、曝光良好的瞬间才切回；残影叠层帮你把姿势对齐到循环帧上，观众永远看不到你半坐半站的狼狈样。想更稳？用一小段模拟卡顿（Pro）把切换藏得干干净净。
 
-🎉 CamLoop 已上线。虚拟摄像头配置完毕，循环视频开机自启，快捷键让你在不到一秒内随时切换循环与实时画面。离开座位吧——你赚到了。
+往返练个三四次，练成肌肉记忆。真实会议里可没有第二次机会。
+
+<Checkpoint>
+测试通话中，离席与回场全程视频是否无任何可见破绽？
+<Answer>是——循环启动无跳帧，回场切换干净利落</Answer>
+</Checkpoint>
+
+## 第 5 步：打磨——循环样式、开机启动与默认设置（50–60 分钟）
+
+**在设置里挑循环样式。** 免费版的 ping-pong 无缝且低调。Pro 追加：
+
+- **Simulated lag（模拟卡顿）**——随机冻结、微卡顿、追帧跳跃，实时生成永不重复。看起来像网络不稳，而不是画面冻住。
+- **AI morph**——在片尾与片头之间合成过渡帧，剪辑点彻底隐形。
+
+**Live effects（Pro）**还能给你的**真实摄像头**加效果：一键冻结、卡顿、或掉到块状的 12fps——音频全程不断。慌张键 **⌃⌥F** 一按当场定帧。
+
+**开机启动：** 系统设置 > 通用 > 登录项 > 添加 CamLoop。它安静地待在菜单栏里。
+
+**公司管理的 Mac？** 如果 CamLoop 提示管理配置文件阻止了摄像头扩展，说明你们公司的 MDM 决定了哪些系统扩展可以运行——这在你本机改不了。把开发者 Team ID **P7V47BUA2B** 和扩展 ID `com.tarikbc.camloop.cameraext`（Setapp 版：`com.tarikbc.camloop-setapp.cameraext`）发给 IT，让他们加白名单。
+
+🎉 搞定。摄像头循环着，音频在线，一个快捷键（或菜单点击）随时切换循环与实时。去歇会儿吧——你配得上。
 
 ## 🎁 进阶挑战
 
-- **录制多套循环视频**——一套专注倾听，一套带点头动作，一套换个背景，在不退出会议的情况下直接在 CamLoop 内切换。
-- **录制时加背景虚化**，使用摄像头软件（Logitech Capture、OBS）处理，让循环视频与你在真实通话中使用的虚拟背景保持视觉一致。
-- **用宏工具触发循环切换**，在 Windows 上用 AutoHotkey、在 macOS 上用 Keyboard Maestro，或配合 Stream Deck 实现一键切换，彻底告别会议中途摸鼠标。
+- **录制片段库（Pro）：** 一段专注倾听、一段点头附和、一段换背景——不用退出会议随时切换。
+- **给虚拟摄像头改名（Pro）：** 设置 > 摄像头——叫它 "Studio Cam"，Zoom 里显示的就是这个名字。
+- **走 Setapp：** Setapp 订阅用户直接解锁 CamLoop 全部 Pro 功能——已经在付 Setapp 的话等于白赚。
 
 ## 📚 下一步学什么
 
-<NextStep slug="obs-virtual-camera-advanced" />
+<NextStep slug="slack-ai-coworker-setup" />
 
 ## 🔗 扩展资源
 
-- [CamLoop 官网与下载](https://camloop.app)
-- [Zoom 摄像头设置文档](https://support.zoom.us/hc/en-us/articles/201362353)
-- [FFmpeg 下载与安装指南](https://ffmpeg.org/download.html)
-- [OBS Studio 作为虚拟摄像头的替代方案](https://obsproject.com)
-- [AutoHotkey Windows 快捷键自动化](https://www.autohotkey.com)
+- [CamLoop 官网](https://camloop.app)
+- [CamLoop 设置指南（扩展批准）](https://camloop.app/setup)
+- [CamLoop on Setapp](https://setapp.com/apps/camloop)
+- [Zoom 测试会议](https://zoom.us/test)

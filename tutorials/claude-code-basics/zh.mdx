@@ -1,278 +1,147 @@
 ---
-title: "1 小时上手 Claude 代码编程"
-description: "使用 Claude 作为 AI 编程助手，从想法到可运行代码，60 分钟构建真实 CLI 工具"
+title: "1 小时上手 Claude Code：让 AI 在终端里自己写完一个 CLI 工具"
+description: "安装 Claude Code CLI，用 CLAUDE.md 教会它你的项目规则，60 分钟交付一个真实可用的 CLI 工具——编辑文件、执行命令的活儿它自己干。"
 ---
 
-![laptop turned on](/tutorials/claude-code-basics/hero.jpg)
+本教程结束后，你将完成：Claude Code 的安装与登录；一个**由 agent 亲手写出来**的天气 CLI 工具——它自己规划、写文件、装依赖、跑命令、修自己的 bug，你只负责监督审批；一份教它遵守项目规则的 CLAUDE.md；外加无头模式（headless）的脚本化用法初体验。
 
-本教程结束后，你将在 Claude 的帮助下构建出一个功能完整的 CLI 工具，并掌握 AI 结对编程的核心模式。
+这不是"跟 Claude 聊天然后把代码复制进编辑器"。Claude Code 是终端原生 agent：它读你的文件、改你的文件、跑你的命令，并亲眼看到自己的输出。
 
 ## 🎯 成果展示
 
-构建一个天气 CLI 工具，可以获取任意城市的实时天气状况。Claude 将帮你设计架构、编写代码并调试问题。
+构建一个天气 CLI，可查询任意城市的实时天气：
 
 ```bash
-$ weather-cli "San Francisco"
+$ weather "San Francisco"
 🌤️  San Francisco, CA
 Temperature: 68°F (20°C)
 Conditions: Partly Cloudy
 Humidity: 72%
-Wind: 8 mph SW
 ```
+
+与聊天式编程的区别：全程零复制粘贴。你给方向，Claude Code 敲键盘。
 
 ## ⏱️ 时间分配
 
-<TimeBlock start="0" end="10" title="建立 Claude 对话并定义项目范围" />
-<TimeBlock start="10" end="25" title="与 Claude 设计架构并搭建项目骨架" />
-<TimeBlock start="25" end="40" title="在 AI 协助下实现核心功能" />
-<TimeBlock start="40" end="55" title="添加特性、处理错误并测试边界情况" />
-<TimeBlock start="55" end="60" title="打包并部署你的 CLI 工具" />
+<TimeBlock start="0" end="10" title="安装 Claude Code 并登录" />
+<TimeBlock start="10" end="25" title="首会话：下需求、看它搭骨架、批权限" />
+<TimeBlock start="25" end="40" title="迭代：让它自己跑、自己挂、自己修" />
+<TimeBlock start="40" end="50" title="用 CLAUDE.md 教会它你的规则" />
+<TimeBlock start="50" end="60" title="收工：无头模式、提交、完成" />
 
 ## 📋 前置条件
 
-- 已安装 Node.js 18+
-- 基础命令行使用能力
-- Claude 账户（免费版即可）
-- 文本编辑器或 IDE
-- OpenWeatherMap API 密钥（免费）
+- Node.js 18+
+- 基础终端操作能力
+- Claude 订阅（Pro 或 Max）或有 API 额度的 Anthropic Console 账户
+- 一个免费的 [OpenWeatherMap](https://openweathermap.org/api) API 密钥（演示项目用）
 
-## 第 1 步：开始你的 AI 结对编程会话（0–10 分钟）
-
-![gray and black laptop computer on surface](/tutorials/claude-code-basics/step-1.jpg)
-
-打开 Claude 并用以下提示建立你的编程伙伴关系：
-
-```
-我想在接下来的一小时内用 Node.js 构建一个 CLI 天气工具。我是一个[你的技能水平]开发者。
-
-需求：
-- 接受城市名称作为参数
-- 显示格式美观的当前天气
-- 优雅处理错误
-- 使用免费天气 API
-
-帮我规划架构，然后我们逐步构建。最佳方案是什么？
-```
-
-Claude 会建议一个架构。继续询问：
-
-```
-完美！我们使用 OpenWeatherMap API。你能帮我：
-1. 设置项目结构
-2. 选择合适的 npm 包
-3. 规划需要的主要函数
-
-显示初始文件结构和 package.json。
-```
-
-创建你的项目目录：
+## 第 1 步：安装并登录（0–10 分钟）
 
 ```bash
-mkdir weather-cli
-cd weather-cli
-npm init -y
+npm install -g @anthropic-ai/claude-code
+claude --version
 ```
+
+然后建项目目录，开始第一个会话：
+
+```bash
+mkdir weather-cli && cd weather-cli
+claude
+```
+
+首次运行会引导你登录——选择 Claude 订阅或 Console 账户。进入交互会话后，输入 `/help` 查看斜杠命令。你现在已经置身一个 agentic 编程会话，只差第一条指令了。
 
 <Checkpoint>
-问 Claude："我应该首先安装哪些 npm 包，为什么？"
-<Answer>可能是 axios/fetch 用于 HTTP 请求，commander 用于 CLI 解析，chalk 用于彩色输出</Answer>
+`claude --version` 能打印版本号，`claude` 能无鉴权错误地进入交互会话？
+<Answer>是——Claude Code 已全局安装并完成登录</Answer>
 </Checkpoint>
 
-## 第 2 步：在 Claude 指导下搭建骨架（10–25 分钟）
+## 第 2 步：首会话——下需求、看它干活（10–25 分钟）
 
-![A large screen displays "chatgpt atlas" logo.](/tutorials/claude-code-basics/step-2.jpg)
-
-安装 Claude 推荐的包：
-
-```bash
-npm install axios commander chalk dotenv
-npm install -D nodemon
-```
-
-请 Claude 生成初始文件结构：
+像给一个初级工程师派活那样，开门见山：
 
 ```
-现在创建基本文件结构。我需要：
-- 主要 CLI 入口点
-- 天气服务模块
-- 配置处理
-- 错误处理工具
-
-显示每个文件的代码，从 package.json 脚本和主要的 index.js 开始。
+用 Node.js 做一个叫 "weather" 的 CLI：接收城市名，从 OpenWeatherMap
+拉取当前天气（密钥放在 .env），输出一段干净的 emoji 格式摘要。
+尽量零依赖——用原生 fetch。代码拆成几个小文件。先给我看你的计划。
 ```
 
-创建 Claude 建议的文件。通常包括：
+Claude Code 会：
 
-```bash
-touch index.js lib/weather-service.js lib/config.js lib/utils.js
-```
+1. **提出计划。**（你也可以用 Shift+Tab 切换模式——普通、自动接受、计划模式——想在动手前先审一遍就切到计划模式。）
+2. **对每次文件写入和 bash 命令请求权限。** 按 `y` 批准，或对本会话内同一命令"始终允许"。
+3. **真正创建文件**——package.json、CLI 源码、.env.example——然后自己跑一次冒烟测试。
 
-添加 Claude 建议的 package.json 脚本：
-
-```json
-{
-  "scripts": {
-    "start": "node index.js",
-    "dev": "nodemon index.js"
-  },
-  "bin": {
-    "weather-cli": "./index.js"
-  }
-}
-```
-
-设置你的 `.env` 文件：
-
-```bash
-echo "OPENWEATHER_API_KEY=your_api_key_here" > .env
-```
-
-从 OpenWeatherMap 获取免费 API 密钥并替换占位符。
+留意权限提示——这就是它的安全模型。没有你的点头，任何东西碰不到你的磁盘、任何命令不会执行。
 
 <Checkpoint>
-问 Claude："能给我展示一个基础版本的 index.js，只需解析参数并打印它们？"
-<Answer>应该包含 commander 设置、参数解析和城市名称的 console.log</Answer>
+项目里是否已有 package.json 和源文件，且每一笔写入都经你批准？
+<Answer>是——Claude Code 搭好了可运行的骨架并跑了冒烟测试</Answer>
 </Checkpoint>
 
-## 第 3 步：实现核心天气获取功能（25–40 分钟）
+## 第 3 步：迭代——让它自己挂、自己修（25–40 分钟）
 
-![a computer screen with a bunch of buttons on it](/tutorials/claude-code-basics/step-3.jpg)
-
-在 Claude 帮助下构建天气服务：
+把真实 API 密钥写进 `.env`，然后加码：
 
 ```
-我们来实现天气服务。我需要一个函数：
-- 接受城市名称
-- 调用 OpenWeatherMap API
-- 返回格式化的天气数据
-- 处理 API 错误
-
-显示完整的 weather-service.js 代码，包含错误处理。
+用一个真实城市跑一遍，哪里报错修哪里。然后补上错误处理：
+城市不存在、密钥缺失、断网。测试便宜的话就加一个最小测试。
+每次运行的输出都给我看。
 ```
 
-实现 Claude 建议的代码。天气服务应该类似于：
-
-```javascript
-// lib/weather-service.js
-const axios = require('axios');
-require('dotenv').config();
-
-class WeatherService {
-  constructor() {
-    this.apiKey = process.env.OPENWEATHER_API_KEY;
-    this.baseUrl = 'https://api.openweathermap.org/data/2.5/weather';
-  }
-
-  async getCurrentWeather(city) {
-    // Claude 将提供实现
-  }
-}
-
-module.exports = WeatherService;
-```
-
-测试你的 API 连接：
-
-```bash
-node -e "
-const WeatherService = require('./lib/weather-service');
-const ws = new WeatherService();
-ws.getCurrentWeather('London').then(console.log);
-"
-```
-
-请 Claude 帮助调试任何问题：
-
-```
-我遇到了[具体错误]。这是我的代码：[粘贴代码]
-哪里出错了，如何修复？
-```
-
-## 第 4 步：添加优化和错误处理（40–55 分钟）
-
-![laptop computer beside coffee mug](/tutorials/claude-code-basics/step-4.jpg)
-
-在 Claude 帮助下增强你的 CLI：
-
-```
-现在让我们把这个做成生产就绪的：
-1. 用 chalk 添加彩色输出
-2. 处理所有错误情况（无 API 密钥、无效城市、网络问题）
-3. 添加帮助命令
-4. 美观地格式化输出
-
-显示更新后的 index.js，包含适当的错误处理和格式化。
-```
-
-实现 Claude 建议的错误处理：
-
-```javascript
-// Claude 可能建议的错误处理示例
-try {
-  const weather = await weatherService.getCurrentWeather(city);
-  console.log(formatWeatherOutput(weather));
-} catch (error) {
-  if (error.response?.status === 404) {
-    console.error(chalk.red(`城市 "${city}" 未找到`));
-  } else if (error.code === 'ENOTFOUND') {
-    console.error(chalk.red('网络错误 - 请检查你的连接'));
-  } else {
-    console.error(chalk.red(`错误: ${error.message}`));
-  }
-  process.exit(1);
-}
-```
-
-测试 Claude 建议的边界情况：
-
-```bash
-npm start "InvalidCityName123"
-npm start ""
-npm start "London,UK"
-```
+这一步是 Claude Code 与聊天窗口的真正分水岭：**它看得见自己的输出。** 它跑命令、读堆栈、改代码、再跑——每一轮都由你批准。如果它开始绕圈，用 `/clear` 重置上下文，或者直接点拨："先写一个失败的测试，再让它变绿。"
 
 <Checkpoint>
-问 Claude："对于天气 CLI，我应该处理的 3 个最重要的错误情况是什么？"
-<Answer>无效城市名称（404）、网络故障、缺失/无效的 API 密钥</Answer>
+`weather "Tokyo"` 能打出真实天气，而错误输入（`weather "NotACity123"`）能以可读的错误提示退出，而不是甩一堆堆栈？
+<Answer>是——正常路径和错误路径都干净</Answer>
 </Checkpoint>
 
-## 第 5 步：发布上线（55–60 分钟）
+## 第 4 步：用 CLAUDE.md 教会它你的规则（40–50 分钟）
 
-![Smartphone screen displaying chatgpt app details.](/tutorials/claude-code-basics/step-5.jpg)
+`CLAUDE.md` 是 Claude Code 的项目记忆——每个会话自动加载：
 
-让你的 CLI 可以全局安装：
+```
+/init
+```
+
+它会基于你的代码库生成一份 CLAUDE.md 初稿。接下来按你的真实偏好改：
+
+```markdown
+## Conventions
+- 只用 ESM，禁止 require()
+- 不经确认不得新增依赖
+- 报错必须以退出码 1 和人类可读的信息结束
+- 面向用户的输出一律英文
+```
+
+然后 `/clear` 开个新会话，让它做个小改动（"加一个 --forecast 参数"）。看它不用你提醒就自动遵守规则——这就是 CLAUDE.md 在起作用。会话太长时，`/compact` 会把对话压缩摘要，腾出上下文空间。
+
+<Checkpoint>
+/clear 之后，Claude Code 是否无需再次提醒就遵守了 CLAUDE.md 里的约定？
+<Answer>是——新会话自动带上了项目规则</Answer>
+</Checkpoint>
+
+## 第 5 步：收工——无头模式（50–60 分钟）
+
+Claude Code 不只是交互式的。`-p`（print）模式执行单条提示后直接退出——天生为脚本而生：
 
 ```bash
-npm link
+claude -p "给 weather CLI 写一个 README.md，然后 git init 并把所有文件提交，提交信息起得像样一点"
 ```
 
-测试全局命令：
+⚠️ **实战经验：** `-p` 模式下没人替你批权限，文件写入和命令可能静默失败——模型甚至会谎报"已完成"。如果你信任这个目录，无头任务请加 `--dangerously-skip-permissions`，并尽量在沙箱或一次性仓库里跑。这是无头模式最常见的坑，没有之一。
 
-```bash
-weather-cli "Tokyo"
-weather-cli "New York"
-```
+想让 CLI 老派地挂到 PATH 上，`npm link` 依然好用——让 agent 自己配置并测试。
 
-向 Claude 询问最终改进建议：
-
-```
-什么收尾工作能让这个 CLI 工具更专业？
-我应该添加这些特性吗：
-- 一次查询多个城市
-- 不同的单位系统
-- 基于天气状况的彩色输出
-- 配置文件支持
-```
-
-实现 Claude 建议的一个快速增强功能。
-
-🎉 你的天气 CLI 完成了！你已经成功地将 Claude 用作结对程序员，从零开始构建了一个真实的工具。
+🎉 完成。一个真实的 CLI 工具诞生了，大部分代码是 agent 写的，而且它已经懂你项目的规矩了。
 
 ## 🎁 进阶挑战
 
-- 根据天气状况使用 Unicode 符号添加天气图标
-- 用 `--forecast` 标志实现 5 天预报选项
-- 为默认城市和单位创建配置文件系统
+- **自定义斜杠命令：** 把 `.md` 文件放进 `.claude/commands/`——`/deploy`、`/review`、`/explain` 就成了你自己的可复用宏。
+- **恢复任意会话：** `claude -r`（或 `--resume <session-id>`）从上次中断的地方原样接着聊。
+- **可脚本化输出：** `claude -p --output-format json` 输出机器可读的结果——接进 CI、hooks 或其他工具。
+- **MCP 服务器：** 通过 Model Context Protocol 把 Claude Code 接到你自己的工具与数据源（数据库、API、内部服务）上。
 
 ## 📚 下一步学什么
 
@@ -280,12 +149,7 @@ weather-cli "New York"
 
 ## 🔗 扩展资源
 
-- [OpenWeatherMap API 文档](https://openweathermap.org/api)
-- [Commander.js CLI 框架](https://github.com/tj/commander.js/)
-- [Chalk 终端颜色库](https://github.com/chalk/chalk)
-- [Claude AI 最佳实践](https://docs.anthropic.com/claude/docs)
-- [Node.js CLI 最佳实践](https://github.com/lirantal/nodejs-cli-apps-best-practices)
-
----
-
-_教程配图由 [Unsplash](https://unsplash.com) 摄影师提供，遵循 Unsplash License。_
+- [Claude Code 官方文档](https://code.claude.com/docs)
+- [npm：@anthropic-ai/claude-code](https://www.npmjs.com/package/@anthropic-ai/claude-code)
+- [Claude Code 最佳实践（Anthropic）](https://www.anthropic.com/engineering/claude-code-best-practices)
+- [OpenWeatherMap API](https://openweathermap.org/api)
