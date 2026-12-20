@@ -1,0 +1,70 @@
+# Product CTA configuration
+# Mapping source: me 仓库 🌐sites/1hour.guide/CTA-映射草案-2026-12-20.md（Zoe 已批准）
+# Rules (per draft):
+#   - Max 1 product CTA per page, end-of-article zone, tool-recommendation tone
+#   - UTM: utm_source=1hour.guide&utm_medium=cta&utm_campaign=<slug> (added by framework)
+#   - Only mapped pages get a CTA; zero-impression pages stay clean
+#   - No payment-feature promises on shophouse/storefront CTAs
+# Key format: "<locale>/<slug>" (page-level, matches GSC data)
+
+products:
+  wuma:
+    name: { en: wuma, zh: wuma }
+    tagline: { en: "AI landing page generator", zh: "AI 落地页生成器" }
+    url: https://wuma.dev
+  zshare:
+    name: { en: zshare, zh: zshare }
+    tagline: { en: "Curated resources & templates", zh: "资源与模板库" }
+    url: https://zshare.wencai.app
+  shophouse:
+    name: { en: Shophouse, zh: 店屋 }
+    tagline: { en: "Your own digital shop in minutes", zh: "几分钟开一个自己的数字商品小店" }
+    url: https://shop.wencai.app
+  storefront:
+    name: { en: storefront, zh: storefront }
+    tagline: { en: "Payments & delivery for your shop", zh: "小店的收款与自动发货" }
+    url: https://pay.wencai.app
+
+pages:
+  # zh side-hustle cluster (58% of site clicks)
+  zh/xiaohongshu-personal-selling:
+    product: shophouse
+    text:
+      zh: 把小红书流量变成订单——用店屋开一个自己的数字商品小店，下单自动发货。
+  zh/chatgpt-prompts:
+    product: zshare
+    text:
+      zh: 常用 prompt 模板包和资源都在 zshare，持续更新。
+  zh/notion-second-brain:
+    product: zshare
+    text:
+      zh: 第二大脑的模板和资源可以直接从 zshare 取用。
+  zh/whatsapp-ai-automation:
+    product: shophouse
+    text:
+      zh: 客服自动化跑起来之后，用店屋承接订单、自动发货。
+  zh/app-playbook:
+    product: wuma
+    text:
+      zh: 先验证再开发——wuma 几分钟生成产品落地页，把想法先挂出去试。
+  # en pages with real impressions/clicks
+  en/short-video-structure:
+    product: zshare
+    text:
+      en: Looking for templates and assets for your video workflow? Browse the zshare library.
+  en/deploy-first-site:
+    product: wuma
+    text:
+      en: "Don't want to write code at all? wuma turns one sentence into a landing page."
+  en/xiaohongshu-launch:
+    product: shophouse
+    text:
+      en: Ready to turn RED followers into orders? Open your own digital shop with Shophouse.
+  en/desk-repair-video:
+    product: zshare
+    text:
+      en: Templates and resources for creator workflows — browse zshare.
+  en/app-playbook:
+    product: wuma
+    text:
+      en: Validate your idea before you build — wuma generates the landing page in minutes.

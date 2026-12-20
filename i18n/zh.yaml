@@ -57,6 +57,9 @@ tutorial:
   not_translated_title: "此教程暂无中文版"
   not_translated_description: "你可以阅读英文版，或稍后再来查看。"
   view_in_english: "查看英文版"
+  by: "作者"
+  updated: "更新于"
+  related: "相关教程"
 
 list:
   title: "全部教程"

@@ -57,6 +57,9 @@ tutorial:
   not_translated_title: "This tutorial is not available in your language yet"
   not_translated_description: "You can read it in English, or check back later."
   view_in_english: "View in English"
+  by: "By"
+  updated: "Updated"
+  related: "Related Tutorials"
 
 list:
   title: "All Tutorials"
