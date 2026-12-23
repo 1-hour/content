@@ -86,11 +86,38 @@ Question text
 
 ## Adding a New Tutorial
 
-1. Create folder: `tutorials/<slug>/`
-2. Add `meta.yaml` with required fields
-3. Write `en.mdx` (English first; Chinese can come later)
-4. Mark `translations.zh.status: draft` if no Chinese version yet
-5. Submit a PR
+Every new tutorial must pass the fact-source gate before its topic can be marked `published`.
+
+1. Add the pending topic to the deployment repository's `topics.yaml`, including the `fact_check` record below.
+2. For a Chinese tutorial, admit only a documented real case (`real_case`) or a hands-on record (`hands_on`). Link the original case, or identify the private hands-on evidence and environment.
+3. Add every verifiable price, version, shortcut, UI path/button, and feature claim to `claims[]`. Use official docs/pricing/setup pages first; a distributor such as Setapp can cross-check but not replace the official source.
+4. After generation, copy `fact_check` unchanged into `meta.yaml` and make each `anchors.<lang>` an exact substring of that language's MDX. The existing publish scripts perform the merge and check it; never ask an LLM to invent or fill these sources.
+5. Unsupported assertions must be removed or explicitly described as unverified. Price/version claims require a `review_after` date.
+6. Create `tutorials/<slug>/` with `meta.yaml` and the language MDX files. Mark `translations.zh.status: draft` if no Chinese version is ready, then submit a PR.
+
+```yaml
+fact_check:
+  reviewer: navigator
+  reviewed_at: 2026-12-22
+  coverage_complete: true  # Human confirmation that all five claim types are covered
+  basis:
+    type: real_case        # real_case | hands_on; required for Chinese content
+    note: The original case documents the complete workflow.
+    evidence: https://example.com/original-case  # Original URL, or private hands-on record path
+  claims:
+    - id: install-version
+      type: version        # price | version | shortcut | ui | feature
+      claim: The installation instructions name the tested CLI version.
+      anchors:
+        en: "Install Claude Code 2.1"
+        zh: "安装 Claude Code 2.1"
+      sources:
+        - url: https://example.com/official-docs
+          accessed_at: 2026-12-22
+      review_after: 2027-01-22
+```
+
+The local gate is enforced by `auto-publish-next.sh` and `publish.sh`. It validates structure, URLs, dates, and exact text anchors; the reviewer remains responsible for source quality and complete claim coverage.
 
 ## Translation Workflow
 

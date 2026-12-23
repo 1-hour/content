@@ -1,0 +1,23 @@
+slug: desk-repair-video
+status: blocked
+captured_at: 2026-12-22
+environment:
+  capture: not_run
+  reason: No original repair footage, filming rig, or teardown device was provided for this session.
+blocked_reason: >-
+  The tutorial requires a real desk, camera/phone rig, lights, microphone, and a device
+  being repaired. None was available for an authentic hands-on capture. Public web or
+  stock photographs would not document this tutorial's steps, so no replacement images
+  were published.
+captures: []
+removed_stock:
+  - hero-teardown.jpg
+  - step1-workspace.jpg
+  - step2-overhead-setup.jpg
+  - step3-softbox-lighting.jpg
+  - step4-lav-mic.jpg
+  - step5-repair-detail.jpg
+required_capture_steps:
+  - Original overhead rig and framing on the actual workbench
+  - Actual two-point lighting and detail-camera/audio setup
+  - Original 60-second teardown recording and playback check
