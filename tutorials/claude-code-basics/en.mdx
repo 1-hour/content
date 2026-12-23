@@ -36,19 +36,34 @@ The difference from chat-based coding: no copy-paste anywhere. You give directio
 - A Claude subscription (Pro or Max) or an Anthropic Console account with API credits
 - A free [OpenWeatherMap](https://openweathermap.org/api) API key (for the demo project)
 
+<StepChecklist
+  title="Your 60-minute checklist"
+  items={[
+    { id: 'install', label: 'Install Claude Code and log in' },
+    { id: 'first-session', label: 'Brief the agent and approve its first changes' },
+    { id: 'iterate', label: 'Run the CLI, observe failures, and iterate' },
+    { id: 'project-rules', label: 'Create and verify CLAUDE.md project rules' },
+    { id: 'headless', label: 'Try headless mode and verify the result' },
+  ]}
+/>
+
 ## Step 1: Install and Log In (0–10 min)
 
-```bash
-npm install -g @anthropic-ai/claude-code
-claude --version
-```
+<CopyBlock
+  copyId="install"
+  language="bash"
+  text={`npm install -g @anthropic-ai/claude-code
+claude --version`}
+/>
 
 Then create the project directory and start your first session:
 
-```bash
-mkdir weather-cli && cd weather-cli
-claude
-```
+<CopyBlock
+  copyId="start-session"
+  language="bash"
+  text={`mkdir weather-cli && cd weather-cli
+claude`}
+/>
 
 The first run walks you through login — pick your Claude subscription or your Console account. Once you're in the interactive session, type `/help` to see the slash commands. You're now inside an agentic coding session, waiting for your first instruction.
 
@@ -61,12 +76,15 @@ Does `claude --version` print a version, and does `claude` open an interactive s
 
 Open with a real brief, the way you'd hand work to a junior developer:
 
-```
-Build a Node.js CLI called "weather": takes a city name, fetches current
+<CopyBlock
+  copyId="weather-brief"
+  language="text"
+  label="Prompt"
+  text={`Build a Node.js CLI called "weather": takes a city name, fetches current
 conditions from OpenWeatherMap (key will live in .env), and prints a clean,
 emoji-formatted summary. Prefer zero dependencies — use native fetch.
-Keep the code in a few small files. Show me your plan first.
-```
+Keep the code in a few small files. Show me your plan first.`}
+/>
 
 Claude Code will:
 
@@ -85,11 +103,14 @@ Does the project now contain package.json and source files that Claude Code wrot
 
 Put your real API key into `.env`, then raise the bar:
 
-```
-Run it with a real city and fix whatever breaks. Then add error handling:
+<CopyBlock
+  copyId="iterate"
+  language="text"
+  label="Prompt"
+  text={`Run it with a real city and fix whatever breaks. Then add error handling:
 unknown city, missing API key, network down. Add a minimal test if it's cheap.
-Show me the output of each run.
-```
+Show me the output of each run.`}
+/>
 
 This is where Claude Code feels different from a chat window: **it sees its own output.** It runs the command, reads the stack trace, edits the code, and re-runs — you approve each loop. When it drifts or goes in circles, reset with `/clear` (fresh context) or steer it: "write a failing test first, then make it pass."
 
@@ -102,19 +123,20 @@ Does `weather "Tokyo"` print real weather, while bogus input (`weather "NotACity
 
 `CLAUDE.md` is Claude Code's project memory — loaded automatically into every session:
 
-```
-/init
-```
+<CopyBlock copyId="init" language="text" text="/init" />
 
 That generates a starter CLAUDE.md from your codebase. Now make it yours — add the conventions you actually care about:
 
-```markdown
-## Conventions
+<CopyBlock
+  copyId="project-rules"
+  language="markdown"
+  label="CLAUDE.md"
+  text={`## Conventions
 - ESM only, no require()
 - No new dependencies without asking first
 - Errors must exit with code 1 and a human-readable message
-- All user-facing output in English
-```
+- All user-facing output in English`}
+/>
 
 Then run `/clear` and ask for a small change ("add a --forecast flag"). Watch it follow your rules without being reminded — that's CLAUDE.md working. If a session runs long, `/compact` summarizes the conversation to free up context.
 
@@ -127,9 +149,11 @@ After /clear, does Claude Code follow your CLAUDE.md conventions without being t
 
 Claude Code isn't just interactive. The `-p` (print) flag runs a single prompt and exits — built for scripting:
 
-```bash
-claude -p "Add a README.md describing the weather CLI, then git init and commit everything with a sensible message"
-```
+<CopyBlock
+  copyId="headless"
+  language="bash"
+  text={`claude -p "Add a README.md describing the weather CLI, then git init and commit everything with a sensible message"`}
+/>
 
 ⚠️ **Field note:** in `-p` mode nobody is there to approve permission prompts, so file writes and commands can silently no-op — the model will even claim it finished. If you trust the working directory, run headless jobs with `--dangerously-skip-permissions`, ideally inside a sandboxed or throwaway repo. This is the single most common headless footgun.
 
@@ -143,6 +167,20 @@ If you want the CLI on your PATH the old-school way, `npm link` still works — 
 - **Resume any session:** `claude -r` (or `--resume <session-id>`) picks up a previous conversation exactly where you left it.
 - **Scriptable output:** `claude -p --output-format json` emits machine-readable results — pipe them into CI, hooks, or other tools.
 - **MCP servers:** connect Claude Code to your own tools and data sources (databases, APIs, internal services) via Model Context Protocol.
+
+## 🧠 Quick self-test
+
+<SelfTestCard id="permission-check" question="1. In a supervised session, what should happen before Claude Code writes files or runs commands?">
+It should show the proposed action and request permission. Review the action and approve only what you expect; do not treat auto-accept as a substitute for checking the working directory.
+</SelfTestCard>
+
+<SelfTestCard id="real-run-check" question="2. How do you know the weather CLI works beyond a confident-sounding agent reply?">
+Run it with a real city and inspect the output. Then try an unknown city, a missing API key, and a network failure; errors should be readable rather than raw stack traces.
+</SelfTestCard>
+
+<SelfTestCard id="project-memory-check" question="3. What does CLAUDE.md change, and what must you verify after a headless run?">
+CLAUDE.md supplies project conventions to later sessions. Headless output still needs independent verification because nobody is present to approve prompts; use a sandbox or throwaway repo and inspect the files and command results.
+</SelfTestCard>
 
 ## 📚 Next Steps
 

@@ -36,19 +36,34 @@ Humidity: 72%
 - Claude 订阅（Pro 或 Max）或有 API 额度的 Anthropic Console 账户
 - 一个免费的 [OpenWeatherMap](https://openweathermap.org/api) API 密钥（演示项目用）
 
+<StepChecklist
+  title="60 分钟行动清单"
+  items={[
+    { id: 'install', label: '安装 Claude Code 并登录' },
+    { id: 'first-session', label: '给 agent 下需求并审批首次改动' },
+    { id: 'iterate', label: '运行 CLI，观察失败并迭代' },
+    { id: 'project-rules', label: '创建并验证 CLAUDE.md 项目规则' },
+    { id: 'headless', label: '尝试无头模式并核验结果' },
+  ]}
+/>
+
 ## 第 1 步：安装并登录（0–10 分钟）
 
-```bash
-npm install -g @anthropic-ai/claude-code
-claude --version
-```
+<CopyBlock
+  copyId="install"
+  language="bash"
+  text={`npm install -g @anthropic-ai/claude-code
+claude --version`}
+/>
 
 然后建项目目录，开始第一个会话：
 
-```bash
-mkdir weather-cli && cd weather-cli
-claude
-```
+<CopyBlock
+  copyId="start-session"
+  language="bash"
+  text={`mkdir weather-cli && cd weather-cli
+claude`}
+/>
 
 首次运行会引导你登录——选择 Claude 订阅或 Console 账户。进入交互会话后，输入 `/help` 查看斜杠命令。你现在已经置身一个 agentic 编程会话，只差第一条指令了。
 
@@ -61,11 +76,14 @@ claude
 
 像给一个初级工程师派活那样，开门见山：
 
-```
-用 Node.js 做一个叫 "weather" 的 CLI：接收城市名，从 OpenWeatherMap
+<CopyBlock
+  copyId="weather-brief"
+  language="text"
+  label="提示词"
+  text={`用 Node.js 做一个叫 "weather" 的 CLI：接收城市名，从 OpenWeatherMap
 拉取当前天气（密钥放在 .env），输出一段干净的 emoji 格式摘要。
-尽量零依赖——用原生 fetch。代码拆成几个小文件。先给我看你的计划。
-```
+尽量零依赖——用原生 fetch。代码拆成几个小文件。先给我看你的计划。`}
+/>
 
 Claude Code 会：
 
@@ -84,11 +102,14 @@ Claude Code 会：
 
 把真实 API 密钥写进 `.env`，然后加码：
 
-```
-用一个真实城市跑一遍，哪里报错修哪里。然后补上错误处理：
+<CopyBlock
+  copyId="iterate"
+  language="text"
+  label="提示词"
+  text={`用一个真实城市跑一遍，哪里报错修哪里。然后补上错误处理：
 城市不存在、密钥缺失、断网。测试便宜的话就加一个最小测试。
-每次运行的输出都给我看。
-```
+每次运行的输出都给我看。`}
+/>
 
 这一步是 Claude Code 与聊天窗口的真正分水岭：**它看得见自己的输出。** 它跑命令、读堆栈、改代码、再跑——每一轮都由你批准。如果它开始绕圈，用 `/clear` 重置上下文，或者直接点拨："先写一个失败的测试，再让它变绿。"
 
@@ -101,19 +122,20 @@ Claude Code 会：
 
 `CLAUDE.md` 是 Claude Code 的项目记忆——每个会话自动加载：
 
-```
-/init
-```
+<CopyBlock copyId="init" language="text" text="/init" />
 
 它会基于你的代码库生成一份 CLAUDE.md 初稿。接下来按你的真实偏好改：
 
-```markdown
-## Conventions
+<CopyBlock
+  copyId="project-rules"
+  language="markdown"
+  label="CLAUDE.md"
+  text={`## Conventions
 - 只用 ESM，禁止 require()
 - 不经确认不得新增依赖
 - 报错必须以退出码 1 和人类可读的信息结束
-- 面向用户的输出一律英文
-```
+- 面向用户的输出一律英文`}
+/>
 
 然后 `/clear` 开个新会话，让它做个小改动（"加一个 --forecast 参数"）。看它不用你提醒就自动遵守规则——这就是 CLAUDE.md 在起作用。会话太长时，`/compact` 会把对话压缩摘要，腾出上下文空间。
 
@@ -126,9 +148,11 @@ Claude Code 会：
 
 Claude Code 不只是交互式的。`-p`（print）模式执行单条提示后直接退出——天生为脚本而生：
 
-```bash
-claude -p "给 weather CLI 写一个 README.md，然后 git init 并把所有文件提交，提交信息起得像样一点"
-```
+<CopyBlock
+  copyId="headless"
+  language="bash"
+  text={`claude -p "给 weather CLI 写一个 README.md，然后 git init 并把所有文件提交，提交信息起得像样一点"`}
+/>
 
 ⚠️ **实战经验：** `-p` 模式下没人替你批权限，文件写入和命令可能静默失败——模型甚至会谎报"已完成"。如果你信任这个目录，无头任务请加 `--dangerously-skip-permissions`，并尽量在沙箱或一次性仓库里跑。这是无头模式最常见的坑，没有之一。
 
@@ -142,6 +166,20 @@ claude -p "给 weather CLI 写一个 README.md，然后 git init 并把所有文
 - **恢复任意会话：** `claude -r`（或 `--resume <session-id>`）从上次中断的地方原样接着聊。
 - **可脚本化输出：** `claude -p --output-format json` 输出机器可读的结果——接进 CI、hooks 或其他工具。
 - **MCP 服务器：** 通过 Model Context Protocol 把 Claude Code 接到你自己的工具与数据源（数据库、API、内部服务）上。
+
+## 🧠 三题自测
+
+<SelfTestCard id="permission-check" question="1. 在受监督的会话里，Claude Code 写文件或执行命令前应该发生什么？">
+它应该展示准备执行的动作并请求权限。检查动作后只批准符合预期的操作；自动接受模式不能代替你确认工作目录。
+</SelfTestCard>
+
+<SelfTestCard id="real-run-check" question="2. 怎样确认天气 CLI 真的可用，而不是只听到 agent 说完成了？">
+用真实城市运行并检查输出，再测试不存在的城市、缺少 API 密钥和断网。错误应当清晰可读，而不是直接抛出堆栈。
+</SelfTestCard>
+
+<SelfTestCard id="project-memory-check" question="3. CLAUDE.md 改变了什么？无头运行结束后又必须核验什么？">
+CLAUDE.md 会把项目约定带入后续会话。无头输出仍需独立核验，因为现场没有人审批权限提示；应使用沙箱或一次性仓库，并检查实际文件和命令结果。
+</SelfTestCard>
 
 ## 📚 下一步学什么
 
