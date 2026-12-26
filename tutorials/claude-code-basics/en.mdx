@@ -13,13 +13,16 @@ A weather CLI that fetches current conditions for real cities. Running `weather 
 
 The difference from chat-based coding: no copy-paste anywhere. You give direction; Claude Code does the keystrokes.
 
-## ⏱️ Time Breakdown
-
+<details className="not-prose my-6 rounded-lg border bg-muted/20 p-4">
+<summary className="min-h-11 cursor-pointer font-semibold">⏱️ View the 60-minute time breakdown</summary>
+<div className="pt-3">
 <TimeBlock start="0" end="10" title="Install Claude Code and log in" />
 <TimeBlock start="10" end="25" title="First session: brief it, watch it scaffold, approve permissions" />
 <TimeBlock start="25" end="40" title="Iterate: let it run, fail, and fix itself" />
 <TimeBlock start="40" end="50" title="Teach it your rules with CLAUDE.md" />
 <TimeBlock start="50" end="60" title="Ship: independently verify and version the CLI" />
+</div>
+</details>
 
 ## 📋 Prerequisites
 
@@ -243,7 +246,9 @@ Return to [your 60-minute checklist](#lesson-checklist), check each item manuall
 
 </LessonTask>
 
-## 🎁 Bonus: Headless Mode and Extensions (Not Part of the 60 Minutes)
+<details className="not-prose my-10 rounded-lg border bg-muted/20 p-4">
+<summary className="min-h-11 cursor-pointer font-semibold">🎁 Bonus: Headless Mode and Extensions (Not Part of the 60 Minutes)</summary>
+<div className="prose prose-lg dark:prose-invert max-w-none pt-4">
 
 Headless mode is not a core completion requirement. The `-p` (print) flag runs one prompt and exits. Try it only in an **isolated, disposable copy of the project**, without exposing real keys or unrelated repositories. This example only writes a README:
 
@@ -259,6 +264,8 @@ Headless mode is not a core completion requirement. The `-p` (print) flag runs o
 - **Resume any session:** `claude -r` (or `--resume <session-id>`) picks up a previous conversation exactly where you left it.
 - **Scriptable output:** `claude -p --output-format json` emits machine-readable results — independently verify them before piping into CI, hooks, or other tools.
 - **MCP servers:** connect Claude Code to your own tools and data sources (databases, APIs, internal services) via Model Context Protocol.
+</div>
+</details>
 
 ## 🧠 Evidence Self-Test
 

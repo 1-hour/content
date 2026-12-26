@@ -21,6 +21,19 @@ home:
     per_tutorial: "Per Tutorial"
     categories: "Categories"
     free: "Free"
+  classroom:
+    eyebrow: "Inside a real lesson"
+    title: "See the hour before you start."
+    description: "The timeline, task, and expected outcome below come directly from the first published lesson in the AI CLI path—not a product demo."
+    lesson_position: "Lesson 1 of {total}"
+    timeline: "Your 60 minutes"
+    task: "A real hands-on task"
+    action: "Action"
+    input: "Input"
+    output: "Expected output"
+    verification_label: "Final verification"
+    verification_description: "Inspect your own files and command results before marking the outcome complete. Your checklist is saved only on this device; it does not certify the CLI, an external API, or your account."
+    cta: "Open this task"
 
 features:
   timeboxed:
@@ -67,6 +80,27 @@ list:
   filter_difficulty: "All Difficulties"
   filter_duration: "Any Duration"
   no_results: "No tutorials match your filters."
+
+catalog:
+  search_label: "Search lessons"
+  search_placeholder: "Search by title, topic, or tag..."
+  category_label: "Category"
+  difficulty_label: "Difficulty"
+  status_label: "Learning status"
+  status_help: "Learning status is saved only on this device."
+  all_categories: "All categories"
+  all_difficulties: "All difficulties"
+  all_statuses: "Any status"
+  status:
+    verified: "Self-verified"
+    in_progress: "In progress"
+    read: "Read"
+    not_started: "Not started"
+  showing: "Showing {current} / {total} lessons"
+  load_more: "Show more lessons"
+  no_results: "No lessons match your search and filters."
+  reset_filters: "Reset filters"
+  start_lesson: "Start lesson"
 
 difficulty:
   beginner: "Beginner"

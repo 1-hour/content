@@ -13,13 +13,16 @@ description: "安装 Claude Code CLI，用 CLAUDE.md 教会它你的项目规则
 
 与聊天式编程的区别：全程零复制粘贴。你给方向，Claude Code 敲键盘。
 
-## ⏱️ 时间分配
-
+<details className="not-prose my-6 rounded-lg border bg-muted/20 p-4">
+<summary className="min-h-11 cursor-pointer font-semibold">⏱️ 查看 60 分钟时间分配</summary>
+<div className="pt-3">
 <TimeBlock start="0" end="10" title="安装 Claude Code 并登录" />
 <TimeBlock start="10" end="25" title="首会话：下需求、看它搭骨架、批权限" />
 <TimeBlock start="25" end="40" title="迭代：让它自己跑、自己挂、自己修" />
 <TimeBlock start="40" end="50" title="用 CLAUDE.md 教会它你的规则" />
 <TimeBlock start="50" end="60" title="收工：独立验收 CLI 并版本化" />
+</div>
+</details>
 
 ## 📋 前置条件
 
@@ -242,7 +245,9 @@ git commit -m "Build weather CLI"
 
 </LessonTask>
 
-## 🎁 Bonus：无头模式与扩展（不计入 60 分钟）
+<details className="not-prose my-10 rounded-lg border bg-muted/20 p-4">
+<summary className="min-h-11 cursor-pointer font-semibold">🎁 Bonus：无头模式与扩展（不计入 60 分钟）</summary>
+<div className="prose prose-lg dark:prose-invert max-w-none pt-4">
 
 无头模式不是本课核心完成条件。`-p`（print）模式执行单条提示后直接退出；只在**隔离的一次性项目副本**里尝试，不要把真实密钥或不相关仓库暴露给任务。下面的示例只写 README：
 
@@ -258,6 +263,8 @@ git commit -m "Build weather CLI"
 - **恢复任意会话：** `claude -r`（或 `--resume <session-id>`）从上次中断的地方原样接着聊。
 - **可脚本化输出：** `claude -p --output-format json` 输出机器可读的结果——接进 CI、hooks 或其他工具前仍需独立核验。
 - **MCP 服务器：** 通过 Model Context Protocol 把 Claude Code 接到你自己的工具与数据源（数据库、API、内部服务）上。
+</div>
+</details>
 
 ## 🧠 三题证据检查
 
