@@ -3,21 +3,13 @@ title: "1 Hour to Claude Code"
 description: "Install the Claude Code CLI, teach it your project rules with CLAUDE.md, and ship a real CLI tool in 60 minutes — with an agent that edits files and runs commands itself."
 ---
 
-By the end of this hour, you'll have Claude Code installed and logged in, a working weather CLI built *by the agent itself* — it plans, writes files, installs packages, runs commands, and fixes its own mistakes while you supervise — plus a CLAUDE.md that teaches it your project rules, and a taste of headless mode for scripting.
+By the end of this hour, you'll have Claude Code installed and logged in, a working weather CLI built *by the agent itself* — it plans, writes files, runs commands, and fixes its own mistakes while you supervise — plus a CLAUDE.md that teaches it your project rules, and evidence from a real city, three error paths, and a fresh session.
 
-This is not "chat with Claude and copy-paste code into your editor." Claude Code is a terminal-native agent: it reads your files, edits them, runs your commands, and sees its own output.
+This is not "chat with Claude and copy-paste code into your editor." Claude Code is a terminal-native agent: it reads your files, edits them, runs your commands, and sees its own output. Final acceptance depends on files and command results you inspect yourself, not on an agent saying it is done.
 
 ## 🎯 What You'll Build
 
-A weather CLI that fetches current conditions for any city:
-
-```bash
-$ weather "San Francisco"
-🌤️  San Francisco, CA
-Temperature: 68°F (20°C)
-Conditions: Partly Cloudy
-Humidity: 72%
-```
+A weather CLI that fetches current conditions for real cities. Running `weather "San Francisco"` should return the city, temperature, conditions, and humidity from the actual API response. Use your own live output as evidence; this tutorial does not provide a fabricated run result.
 
 The difference from chat-based coding: no copy-paste anywhere. You give direction; Claude Code does the keystrokes.
 
@@ -27,7 +19,7 @@ The difference from chat-based coding: no copy-paste anywhere. You give directio
 <TimeBlock start="10" end="25" title="First session: brief it, watch it scaffold, approve permissions" />
 <TimeBlock start="25" end="40" title="Iterate: let it run, fail, and fix itself" />
 <TimeBlock start="40" end="50" title="Teach it your rules with CLAUDE.md" />
-<TimeBlock start="50" end="60" title="Ship: headless mode, commit, done" />
+<TimeBlock start="50" end="60" title="Ship: independently verify and version the CLI" />
 
 ## 📋 Prerequisites
 
@@ -35,19 +27,27 @@ The difference from chat-based coding: no copy-paste anywhere. You give directio
 - Basic terminal familiarity
 - A Claude subscription (Pro or Max) or an Anthropic Console account with API credits
 - A free [OpenWeatherMap](https://openweathermap.org/api) API key (for the demo project)
+- A disposable scratch project directory for this lesson, not an important working repository
 
 <StepChecklist
   title="Your 60-minute checklist"
   items={[
-    { id: 'install', label: 'Install Claude Code and log in' },
-    { id: 'first-session', label: 'Brief the agent and approve its first changes' },
-    { id: 'iterate', label: 'Run the CLI, observe failures, and iterate' },
-    { id: 'project-rules', label: 'Create and verify CLAUDE.md project rules' },
-    { id: 'headless', label: 'Try headless mode and verify the result' },
+    { id: 'install', label: 'Confirm a real version output and log in to an interactive session' },
+    { id: 'first-session', label: 'Generate the project skeleton with supervised approvals' },
+    { id: 'iterate', label: 'Collect evidence for a real city and all three error paths' },
+    { id: 'project-rules', label: 'Verify CLAUDE.md rules in a fresh session' },
+    { id: 'verify-cli', label: 'Independently rerun the CLI and version it without .env' },
+    { id: 'outcome-verified', label: 'Inspect real files and command results to verify the outcome' },
   ]}
 />
 
-## Step 1: Install and Log In (0–10 min)
+<LessonTask
+  id="install"
+  title="Step 1: Install and Log In (0–10 min)"
+  action="Install the CLI, check its real version output, and log in to an interactive session inside a disposable project directory."
+  input="Node.js 18+, a Claude subscription or Console credits, and a working terminal."
+  output="Your local version number and a Claude Code session opened without authentication errors."
+>
 
 <CopyBlock
   copyId="install"
@@ -68,11 +68,19 @@ claude`}
 The first run walks you through login — pick your Claude subscription or your Console account. Once you're in the interactive session, type `/help` to see the slash commands. You're now inside an agentic coding session, waiting for your first instruction.
 
 <Checkpoint>
-Does `claude --version` print a version, and does `claude` open an interactive session without auth errors?
-<Answer>Yes — Claude Code is installed globally and authenticated</Answer>
+Did `claude --version` print your actual local version, and did `claude` open an interactive session without authentication errors?
+<Answer>Continue only after seeing both results yourself. If installation or login fails, keep the real error and fix it first; an agent explanation is not evidence of a successful installation.</Answer>
 </Checkpoint>
 
-## Step 2: First Session — Brief It, Watch It Work (10–25 min)
+</LessonTask>
+
+<LessonTask
+  id="first-session"
+  title="Step 2: First Session — Brief It, Watch It Work (10–25 min)"
+  action="Give a precise brief, review the plan, and approve the first file writes and commands individually."
+  input="The weather CLI requirements, the OpenWeatherMap key convention, and a disposable scratch directory."
+  output="package.json, source files, .env.example, and a real smoke-test result created by the agent."
+>
 
 Open with a real brief, the way you'd hand work to a junior developer:
 
@@ -83,23 +91,32 @@ Open with a real brief, the way you'd hand work to a junior developer:
   text={`Build a Node.js CLI called "weather": takes a city name, fetches current
 conditions from OpenWeatherMap (key will live in .env), and prints a clean,
 emoji-formatted summary. Prefer zero dependencies — use native fetch.
-Keep the code in a few small files. Show me your plan first.`}
+Keep the code in a few small files. Show me your plan first.
+Errors must end with a human-readable message and exit code 1. Provide .env.example and never commit .env.`}
 />
 
 Claude Code will:
 
 1. **Propose a plan.** (You can also cycle modes with Shift+Tab — normal, auto-accept, and plan mode — if you want to review before anything executes.)
-2. **Ask permission for each file write and bash command.** Approve with `y`, or "always allow" a specific command for the session.
+2. **Ask permission for file writes and bash commands.** Review the path and command, then approve with `y`, or "always allow" a specific command for the session.
 3. **Actually create the files** — package.json, the CLI source, .env.example — and run a smoke test itself.
 
-Pay attention to the permission prompts — that's the safety model. Nothing touches your disk or runs a command without your say-so.
+Pay attention to the permission prompts — that's the safety model. Review before approving in normal mode; auto-accept is no substitute for checking the working directory and scope of each operation.
 
 <Checkpoint>
-Does the project now contain package.json and source files that Claude Code wrote (with you approving each write)?
-<Answer>Yes — Claude Code scaffolded a runnable skeleton and ran a smoke test</Answer>
+Does the project contain package.json and source files, and did you review the first writes and commands? Open the real files and inspect the smoke-test output rather than relying on the session summary.
+<Answer>Yes — you verified a runnable skeleton through file contents and real command results. If files are missing or no test ran, ask the agent to explain and fix it; do not check this step off.</Answer>
 </Checkpoint>
 
-## Step 3: Iterate — Let It Fail and Fix Itself (25–40 min)
+</LessonTask>
+
+<LessonTask
+  id="iterate"
+  title="Step 3: Iterate — Let It Fail and Fix Itself (25–40 min)"
+  action="Run a real city and an unknown city, then test a missing key and lost network separately, recording readable errors and exit codes."
+  input="A real API key, the generated CLI, and a test environment where you can disconnect safely and move then restore .env."
+  output="One real weather result plus real error and exit-behavior evidence for an unknown city, missing key, and lost network."
+>
 
 Put your real API key into `.env`, then raise the bar:
 
@@ -109,19 +126,43 @@ Put your real API key into `.env`, then raise the bar:
   label="Prompt"
   text={`Run it with a real city and fix whatever breaks. Then add error handling:
 unknown city, missing API key, network down. Add a minimal test if it's cheap.
-Show me the output of each run.`}
+Show me the output of each run. Errors must end with exit code 1 and a human-readable message.`}
 />
 
-This is where Claude Code feels different from a chat window: **it sees its own output.** It runs the command, reads the stack trace, edits the code, and re-runs — you approve each loop. When it drifts or goes in circles, reset with `/clear` (fresh context) or steer it: "write a failing test first, then make it pass."
+This is where Claude Code feels different from a chat window: **it sees its own output.** It runs the command, reads the stack trace, edits the code, and re-runs — you approve each loop. When it drifts or goes in circles, reset the context or steer it: "write a failing test first, then make it pass."
+
+### Run evidence you must see yourself
+
+Below, `weather` stands for the project's actual start command. If it is not linked on PATH yet, use the real command defined by package.json. Check the exit code after each run:
+
+```bash
+weather "Tokyo"
+printf 'exit=%s\n' "$?"
+weather "NotACity123"
+printf 'exit=%s\n' "$?"
+```
+
+- **Real city:** the output must come from this API request and contain the requested city and current weather fields; do not substitute an example from the tutorial.
+- **Unknown city:** expect a readable message and exit code 1, not a raw stack trace or a successful exit.
+- **Missing key:** make a safe backup, temporarily move `.env` out of the project, run once and record the message and exit code, then restore `.env` immediately.
+- **Network down:** temporarily disconnect, run once, confirm a readable network error and exit code 1, then restore the network and normal configuration.
 
 <Checkpoint>
-Does `weather "Tokyo"` print real weather, while bogus input (`weather "NotACity123"`) exits with a readable error instead of a stack trace?
-<Answer>Yes — happy path and error path are both clean</Answer>
+Did all four runs produce real output and exit codes? After the missing-key and offline tests, did you restore .env and the network, then rerun a real city successfully?
+<Answer>This step is complete only when the happy path and all three error paths behave as expected. Errors should be readable and exit with code 1; the final real-city run proves your tests did not leave the project broken.</Answer>
 </Checkpoint>
 
-## Step 4: Teach It Your Rules with CLAUDE.md (40–50 min)
+</LessonTask>
 
-`CLAUDE.md` is Claude Code's project memory — loaded automatically into every session:
+<LessonTask
+  id="project-rules"
+  title="Step 4: Teach It Your Rules with CLAUDE.md (40–50 min)"
+  action="Generate and edit CLAUDE.md in the scratch project, exit and start a fresh session to test the rules, then inspect the actual change."
+  input="The working weather CLI, your real project conventions, and a disposable scratch directory."
+  output="A CLAUDE.md plus an actual diff and test result showing that a new session follows the rules without reminders."
+>
+
+`CLAUDE.md` is Claude Code's project memory — loaded automatically into every session. **Run `/init` only once inside this disposable scratch project; do not run it against an important working repository.**
 
 <CopyBlock copyId="init" language="text" text="/init" />
 
@@ -138,53 +179,104 @@ That generates a starter CLAUDE.md from your codebase. Now make it yours — add
 - All user-facing output in English`}
 />
 
-Then run `/clear` and ask for a small change ("add a --forecast flag"). Watch it follow your rules without being reminded — that's CLAUDE.md working. If a session runs long, `/compact` summarizes the conversation to free up context.
+Exit the current interactive session and run `claude` again in the same directory: this is your fresh session. Ask for one small change, such as "Add a usage example to `--help`." **Do not repeat the rules above.**
+
+Then inspect the actual `git diff` or file contents and run the relevant commands. Is the new code still ESM, free of unapproved dependencies, and English in all user-facing output? Error paths should still follow the exit-code convention. For a long session, `/compact` can optionally summarize the context later, but it is not part of this acceptance check.
 
 <Checkpoint>
-After /clear, does Claude Code follow your CLAUDE.md conventions without being told again?
-<Answer>Yes — new sessions pick up the project rules automatically</Answer>
+Did the fresh session follow CLAUDE.md without any repeated rules? Did you confirm through the actual diff and command results rather than trusting a claim that it complied?
+<Answer>Yes — the new session's file changes demonstrably follow the conventions and the relevant runs still pass. If it violates a rule, keep the evidence, correct the rules or code, and repeat the test in another fresh session.</Answer>
 </Checkpoint>
 
-## Step 5: Ship — Headless Mode (50–60 min)
+</LessonTask>
 
-Claude Code isn't just interactive. The `-p` (print) flag runs a single prompt and exits — built for scripting:
+<LessonTask
+  id="verify-cli"
+  title="Step 5: Independently Verify and Version the CLI (50–60 min)"
+  action="Rerun real and error paths, inspect the fresh-session change, and commit only reviewed files after excluding .env."
+  input="The complete source, CLAUDE.md, real API configuration, and acceptance results from Steps 3 and 4."
+  output="An independently rerun CLI, reviewable rules evidence, and a version record containing no secrets."
+>
+
+Ask the agent to configure and test `npm link`, then run the real command yourself in the terminal. Check the real-city output, all three error paths, and exit codes again, confirming that the fresh-session change did not break the CLI.
+
+Before version control, use an editor to put `.env` in `.gitignore`, and confirm `.env.example` contains only variable names and placeholders, never a real key. If this scratch project needs a new repository, initialize it as a separate step:
+
+```bash
+git init
+git check-ignore .env
+git status --short
+git diff --check
+```
+
+`git check-ignore .env` must confirm that `.env` is ignored, and `.env` must not appear in the pending list from `git status --short`. Review and stage the source, tests, CLAUDE.md, `.env.example`, and other intended files one by one; never stage the whole directory in one command. Inspect `git status --short` again, then create the commit:
+
+```bash
+git commit -m "Build weather CLI"
+```
+
+<Checkpoint>
+Did you rerun the real CLI yourself and confirm that .env is ignored and absent from staged or committed content?
+<Answer>Real runs, error paths, fresh-session rules, and secret exclusion must all pass. If a key has already entered history, do not publish the repository; rotate the key and follow a safe history-cleanup process first.</Answer>
+</Checkpoint>
+
+</LessonTask>
+
+<LessonTask
+  id="outcome-verified"
+  title="Outcome Verification: Accept Only Real File and Command Evidence"
+  action="Review all six kinds of evidence, then return to the opening checklist and confirm the outcome manually."
+  input="Version output, project files, real and error-path runs, fresh-session diff, CLAUDE.md, and version-control status."
+  output="A weather CLI that really runs, handles errors, reapplies project rules, and has no .env in its commit."
+>
+
+### Acceptance evidence
+
+1. **Installation and login:** your local `claude --version` prints a real version, and the interactive session opens without authentication errors.
+2. **Supervised changes:** package.json, source files, and `.env.example` exist; you reviewed the first writes and commands.
+3. **Real run:** the real-city output contains the requested city and current weather fields from an actual API call.
+4. **Error paths:** an unknown city, missing key, and lost network each produce a readable error and exit code 1; you restored the key and network afterward and reran the happy path.
+5. **Fresh session:** the new session follows CLAUDE.md without reminders; its actual diff and command results prove the ESM, dependency, English-output, and error conventions.
+6. **Independent verification and version control:** you reran the CLI yourself, `.env` is excluded by `.gitignore` and absent from the commit, and the version record contains only files you reviewed.
+
+Return to [your 60-minute checklist](#lesson-checklist), check each item manually against the real evidence, and only then check "Inspect real files and command results to verify the outcome." These checkboxes are self-confirmation on your device; **they do not mean the system has automatically certified the CLI, an external API, or an account result.**
+
+</LessonTask>
+
+## 🎁 Bonus: Headless Mode and Extensions (Not Part of the 60 Minutes)
+
+Headless mode is not a core completion requirement. The `-p` (print) flag runs one prompt and exits. Try it only in an **isolated, disposable copy of the project**, without exposing real keys or unrelated repositories. This example only writes a README:
 
 <CopyBlock
   copyId="headless"
   language="bash"
-  text={`claude -p "Add a README.md describing the weather CLI, then git init and commit everything with a sensible message"`}
+  text={`claude -p "Add a README.md describing the weather CLI"`}
 />
 
-⚠️ **Field note:** in `-p` mode nobody is there to approve permission prompts, so file writes and commands can silently no-op — the model will even claim it finished. If you trust the working directory, run headless jobs with `--dangerously-skip-permissions`, ideally inside a sandboxed or throwaway repo. This is the single most common headless footgun.
-
-If you want the CLI on your PATH the old-school way, `npm link` still works — ask the agent to set it up and test it.
-
-🎉 Done. A real CLI tool exists, an agent built most of it, and it already follows your project's rules.
-
-## 🎁 Bonus
+⚠️ **Field note:** in `-p` mode nobody is there to approve permission prompts, so a write may not happen, and the model may still claim it finished. Afterward, independently inspect the actual README in the isolated directory, check the command's exit status, and rerun the CLI. Never trust the completion claim alone.
 
 - **Custom slash commands:** drop `.md` files into `.claude/commands/` — `/deploy`, `/review`, `/explain` become your own reusable macros.
 - **Resume any session:** `claude -r` (or `--resume <session-id>`) picks up a previous conversation exactly where you left it.
-- **Scriptable output:** `claude -p --output-format json` emits machine-readable results — pipe them into CI, hooks, or other tools.
+- **Scriptable output:** `claude -p --output-format json` emits machine-readable results — independently verify them before piping into CI, hooks, or other tools.
 - **MCP servers:** connect Claude Code to your own tools and data sources (databases, APIs, internal services) via Model Context Protocol.
 
-## 🧠 Quick self-test
+## 🧠 Evidence Self-Test
 
-<SelfTestCard id="permission-check" question="1. In a supervised session, what should happen before Claude Code writes files or runs commands?">
-It should show the proposed action and request permission. Review the action and approve only what you expect; do not treat auto-accept as a substitute for checking the working directory.
+<SelfTestCard id="real-run-check" question="1. What proves that the real-city path actually succeeded?">
+Run a real city yourself, verify the city and current weather fields in the output, and inspect the exit code. The evidence must come from this actual API call, not a tutorial example or an agent's completion claim.
 </SelfTestCard>
 
-<SelfTestCard id="real-run-check" question="2. How do you know the weather CLI works beyond a confident-sounding agent reply?">
-Run it with a real city and inspect the output. Then try an unknown city, a missing API key, and a network failure; errors should be readable rather than raw stack traces.
+<SelfTestCard id="error-path-check" question="2. What must you check for an unknown city, missing key, and lost network?">
+Each case needs a human-readable error, exit code 1, and no raw stack trace. Restore .env after the missing-key test and the network after the offline test, then rerun a real city to confirm the project is back to normal.
 </SelfTestCard>
 
-<SelfTestCard id="project-memory-check" question="3. What does CLAUDE.md change, and what must you verify after a headless run?">
-CLAUDE.md supplies project conventions to later sessions. Headless output still needs independent verification because nobody is present to approve prompts; use a sandbox or throwaway repo and inspect the files and command results.
+<SelfTestCard id="project-memory-check" question="3. How do you prove a fresh session follows CLAUDE.md without reminders?">
+Exit and restart in the same directory, request a small change without repeating the rules, then inspect the actual diff and command results for the ESM, dependency, English-output, and error conventions.
 </SelfTestCard>
 
 ## 📚 Next Steps
 
-<NextStep slug="cursor-basics" />
+<NextStep slug="git-basics" />
 
 ## 🔗 Resources
 

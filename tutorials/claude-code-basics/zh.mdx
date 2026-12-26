@@ -3,21 +3,13 @@ title: "1 小时上手 Claude Code：让 AI 在终端里自己写完一个 CLI �
 description: "安装 Claude Code CLI，用 CLAUDE.md 教会它你的项目规则，60 分钟交付一个真实可用的 CLI 工具——编辑文件、执行命令的活儿它自己干。"
 ---
 
-本教程结束后，你将完成：Claude Code 的安装与登录；一个**由 agent 亲手写出来**的天气 CLI 工具——它自己规划、写文件、装依赖、跑命令、修自己的 bug，你只负责监督审批；一份教它遵守项目规则的 CLAUDE.md；外加无头模式（headless）的脚本化用法初体验。
+本教程结束后，你将完成：Claude Code 的安装与登录；一个**由 agent 亲手写出来**的天气 CLI 工具——它自己规划、写文件、跑命令、修自己的 bug，你只负责监督审批；一份教它遵守项目规则的 CLAUDE.md；以及真实城市、三类错误路径和 fresh session 的运行证据。
 
-这不是"跟 Claude 聊天然后把代码复制进编辑器"。Claude Code 是终端原生 agent：它读你的文件、改你的文件、跑你的命令，并亲眼看到自己的输出。
+这不是"跟 Claude 聊天然后把代码复制进编辑器"。Claude Code 是终端原生 agent：它读你的文件、改你的文件、跑你的命令，并亲眼看到自己的输出。最终验收以你亲自看到的文件和命令结果为准，不以 agent 的“已完成”声明为准。
 
 ## 🎯 成果展示
 
-构建一个天气 CLI，可查询任意城市的实时天气：
-
-```bash
-$ weather "San Francisco"
-🌤️  San Francisco, CA
-Temperature: 68°F (20°C)
-Conditions: Partly Cloudy
-Humidity: 72%
-```
+构建一个天气 CLI，可查询真实城市的当前天气。运行 `weather "San Francisco"` 后，实际 API 响应应包含城市、温度、天气状况和湿度；具体数值以你当时的真实输出为准，本课不预设一份假运行结果。
 
 与聊天式编程的区别：全程零复制粘贴。你给方向，Claude Code 敲键盘。
 
@@ -27,7 +19,7 @@ Humidity: 72%
 <TimeBlock start="10" end="25" title="首会话：下需求、看它搭骨架、批权限" />
 <TimeBlock start="25" end="40" title="迭代：让它自己跑、自己挂、自己修" />
 <TimeBlock start="40" end="50" title="用 CLAUDE.md 教会它你的规则" />
-<TimeBlock start="50" end="60" title="收工：无头模式、提交、完成" />
+<TimeBlock start="50" end="60" title="收工：独立验收 CLI 并版本化" />
 
 ## 📋 前置条件
 
@@ -35,19 +27,27 @@ Humidity: 72%
 - 基础终端操作能力
 - Claude 订阅（Pro 或 Max）或有 API 额度的 Anthropic Console 账户
 - 一个免费的 [OpenWeatherMap](https://openweathermap.org/api) API 密钥（演示项目用）
+- 一个专用于本课的一次性 scratch 项目目录，不在重要工作仓库里试验
 
 <StepChecklist
   title="60 分钟行动清单"
   items={[
-    { id: 'install', label: '安装 Claude Code 并登录' },
-    { id: 'first-session', label: '给 agent 下需求并审批首次改动' },
-    { id: 'iterate', label: '运行 CLI，观察失败并迭代' },
-    { id: 'project-rules', label: '创建并验证 CLAUDE.md 项目规则' },
-    { id: 'headless', label: '尝试无头模式并核验结果' },
+    { id: 'install', label: '确认真实版本输出并登录交互会话' },
+    { id: 'first-session', label: '在受监督审批下生成项目骨架' },
+    { id: 'iterate', label: '取得真实城市与三类错误路径的运行证据' },
+    { id: 'project-rules', label: '在 fresh session 验证 CLAUDE.md 规则' },
+    { id: 'verify-cli', label: '独立复跑 CLI，并排除 .env 后版本化' },
+    { id: 'outcome-verified', label: '查看真实文件和命令结果，完成成果验收' },
   ]}
 />
 
-## 第 1 步：安装并登录（0–10 分钟）
+<LessonTask
+  id="install"
+  title="第 1 步：安装并登录（0–10 分钟）"
+  action="安装 CLI、核对真实版本输出，并在一次性项目目录登录交互会话。"
+  input="Node.js 18+、Claude 订阅或 Console 额度、可用的终端。"
+  output="本机版本号，以及无鉴权错误进入的 Claude Code 会话。"
+>
 
 <CopyBlock
   copyId="install"
@@ -68,11 +68,19 @@ claude`}
 首次运行会引导你登录——选择 Claude 订阅或 Console 账户。进入交互会话后，输入 `/help` 查看斜杠命令。你现在已经置身一个 agentic 编程会话，只差第一条指令了。
 
 <Checkpoint>
-`claude --version` 能打印版本号，`claude` 能无鉴权错误地进入交互会话？
-<Answer>是——Claude Code 已全局安装并完成登录</Answer>
+`claude --version` 是否打印了本机真实版本号，`claude` 是否能无鉴权错误地进入交互会话？
+<Answer>只有亲自看到这两项结果才继续。若安装或登录失败，保留真实错误信息并先解决，不要把 agent 的说明当作安装成功证据。</Answer>
 </Checkpoint>
 
-## 第 2 步：首会话——下需求、看它干活（10–25 分钟）
+</LessonTask>
+
+<LessonTask
+  id="first-session"
+  title="第 2 步：首会话——下需求、看它干活（10–25 分钟）"
+  action="提交明确需求，审查计划，并逐项审批首次文件写入和命令。"
+  input="天气 CLI 需求、OpenWeatherMap 密钥存放约定、一次性 scratch 目录。"
+  output="由 agent 实际创建的 package.json、源码、.env.example 和首次冒烟测试结果。"
+>
 
 像给一个初级工程师派活那样，开门见山：
 
@@ -82,23 +90,32 @@ claude`}
   label="提示词"
   text={`用 Node.js 做一个叫 "weather" 的 CLI：接收城市名，从 OpenWeatherMap
 拉取当前天气（密钥放在 .env），输出一段干净的 emoji 格式摘要。
-尽量零依赖——用原生 fetch。代码拆成几个小文件。先给我看你的计划。`}
+尽量零依赖——用原生 fetch。代码拆成几个小文件。先给我看你的计划。
+错误必须以人类可读的信息和退出码 1 结束；提供 .env.example，不要把 .env 提交到版本控制。`}
 />
 
 Claude Code 会：
 
 1. **提出计划。**（你也可以用 Shift+Tab 切换模式——普通、自动接受、计划模式——想在动手前先审一遍就切到计划模式。）
-2. **对每次文件写入和 bash 命令请求权限。** 按 `y` 批准，或对本会话内同一命令"始终允许"。
+2. **对文件写入和 bash 命令请求权限。** 检查路径与命令后按 `y` 批准，或对本会话内同一命令“始终允许”。
 3. **真正创建文件**——package.json、CLI 源码、.env.example——然后自己跑一次冒烟测试。
 
-留意权限提示——这就是它的安全模型。没有你的点头，任何东西碰不到你的磁盘、任何命令不会执行。
+留意权限提示——这就是它的安全模型。普通模式下先检查再批准；自动接受模式也不能替代你确认工作目录和操作范围。
 
 <Checkpoint>
-项目里是否已有 package.json 和源文件，且每一笔写入都经你批准？
-<Answer>是——Claude Code 搭好了可运行的骨架并跑了冒烟测试</Answer>
+项目里是否已有 package.json 和源文件，且首次写入与命令都经过你审查？打开真实文件并查看冒烟测试输出，而不只看会话里的总结。
+<Answer>是——你已用文件内容和真实命令结果确认可运行骨架。如果文件不存在或测试未运行，让 agent 说明并修正，不要勾选完成。</Answer>
 </Checkpoint>
 
-## 第 3 步：迭代——让它自己挂、自己修（25–40 分钟）
+</LessonTask>
+
+<LessonTask
+  id="iterate"
+  title="第 3 步：迭代——让它自己挂、自己修（25–40 分钟）"
+  action="运行真实城市和不存在城市，再分别测试缺密钥与断网，记录可读错误和退出码。"
+  input="真实 API 密钥、已生成的 CLI、可暂时断网并安全移走再恢复 .env 的测试环境。"
+  output="一次真实天气结果，以及不存在城市、缺密钥、断网三组真实错误与退出行为。"
+>
 
 把真实 API 密钥写进 `.env`，然后加码：
 
@@ -108,19 +125,43 @@ Claude Code 会：
   label="提示词"
   text={`用一个真实城市跑一遍，哪里报错修哪里。然后补上错误处理：
 城市不存在、密钥缺失、断网。测试便宜的话就加一个最小测试。
-每次运行的输出都给我看。`}
+每次运行的输出都给我看，错误以退出码 1 和人类可读的信息结束。`}
 />
 
-这一步是 Claude Code 与聊天窗口的真正分水岭：**它看得见自己的输出。** 它跑命令、读堆栈、改代码、再跑——每一轮都由你批准。如果它开始绕圈，用 `/clear` 重置上下文，或者直接点拨："先写一个失败的测试，再让它变绿。"
+这一步是 Claude Code 与聊天窗口的真正分水岭：**它看得见自己的输出。** 它跑命令、读堆栈、改代码、再跑——每一轮都由你批准。如果它开始绕圈，可以重置上下文，或者直接点拨：“先写一个失败的测试，再让它变绿。”
+
+### 你要亲自看到的运行证据
+
+以下用 `weather` 表示项目实际启动命令；如果还没链接到 PATH，就使用 package.json 对应的真实命令。每次运行后查看退出码：
+
+```bash
+weather "Tokyo"
+printf 'exit=%s\n' "$?"
+weather "NotACity123"
+printf 'exit=%s\n' "$?"
+```
+
+- **真实城市**：输出应来自本次 API 请求，包含所查城市和当前天气字段；不要用教程示例代替你的结果。
+- **不存在城市**：应得到可读提示和退出码 1，而不是原始堆栈或成功退出。
+- **缺密钥**：先做好安全备份，临时把 `.env` 移出项目，运行一次并记录提示与退出码，随后立即恢复 `.env`。
+- **断网**：暂时断开网络后运行一次，确认网络错误可读且退出码为 1，再恢复网络与正常配置。
 
 <Checkpoint>
-`weather "Tokyo"` 能打出真实天气，而错误输入（`weather "NotACity123"`）能以可读的错误提示退出，而不是甩一堆堆栈？
-<Answer>是——正常路径和错误路径都干净</Answer>
+四种运行都留下了真实输出和退出码吗？缺密钥与断网测试后，.env 和网络是否已恢复，并用真实城市重新跑通？
+<Answer>只有正常路径与三类错误路径都符合预期才算完成。错误路径应可读且以退出码 1 结束；恢复配置后的真实城市复跑用于确认测试没有破坏项目。</Answer>
 </Checkpoint>
 
-## 第 4 步：用 CLAUDE.md 教会它你的规则（40–50 分钟）
+</LessonTask>
 
-`CLAUDE.md` 是 Claude Code 的项目记忆——每个会话自动加载：
+<LessonTask
+  id="project-rules"
+  title="第 4 步：用 CLAUDE.md 教会它你的规则（40–50 分钟）"
+  action="在 scratch 项目生成并编辑 CLAUDE.md，退出后开 fresh session 验证规则，再检查实际改动。"
+  input="已运行的 weather CLI、真实项目约定和一次性 scratch 目录。"
+  output="一份 CLAUDE.md，以及新会话无需提醒就遵守规则的实际 diff 与测试结果。"
+>
+
+`CLAUDE.md` 是 Claude Code 的项目记忆——每个会话自动加载。**只在这个一次性 scratch 项目里运行一次 `/init`，不要对重要工作仓库执行。**
 
 <CopyBlock copyId="init" language="text" text="/init" />
 
@@ -137,53 +178,104 @@ Claude Code 会：
 - 面向用户的输出一律英文`}
 />
 
-然后 `/clear` 开个新会话，让它做个小改动（"加一个 --forecast 参数"）。看它不用你提醒就自动遵守规则——这就是 CLAUDE.md 在起作用。会话太长时，`/compact` 会把对话压缩摘要，腾出上下文空间。
+退出当前交互会话，在同一目录重新运行 `claude`，这才是一次 fresh session。只提出一个小改动，例如：“给 `--help` 增加一个使用示例。”**不要重复提醒上面的规则。**
+
+随后查看真实 `git diff` 或文件内容，并运行相关命令：新代码是否仍为 ESM、没有擅自增加依赖、面向用户的输出为英文？错误路径仍应遵守退出码约定。会话太长时，`/compact` 可作为后续压缩上下文的可选工具，但不属于本步验收条件。
 
 <Checkpoint>
-/clear 之后，Claude Code 是否无需再次提醒就遵守了 CLAUDE.md 里的约定？
-<Answer>是——新会话自动带上了项目规则</Answer>
+fresh session 是否在没有任何规则提醒的情况下遵守了 CLAUDE.md？你是否通过实际 diff 和命令结果确认，而不是相信它说“已遵守”？
+<Answer>是——新会话的改动可由文件内容证明符合约定，相关运行仍通过。若违反任一规则，保留证据、修正规则或代码后重新开 fresh session 验证。</Answer>
 </Checkpoint>
 
-## 第 5 步：收工——无头模式（50–60 分钟）
+</LessonTask>
 
-Claude Code 不只是交互式的。`-p`（print）模式执行单条提示后直接退出——天生为脚本而生：
+<LessonTask
+  id="verify-cli"
+  title="第 5 步：独立验收 CLI 并版本化（50–60 分钟）"
+  action="重新运行真实与错误路径，检查 fresh session 改动，并在排除 .env 后只提交审阅过的文件。"
+  input="完整源码、CLAUDE.md、真实 API 配置和第 3、4 步的验收结果。"
+  output="独立复跑通过的 CLI、可复核的规则证据，以及不含密钥的版本记录。"
+>
+
+先让 agent 配置并测试 `npm link`，然后你在终端独立执行真实命令。再次检查真实城市输出、三类错误路径和退出码，确认 fresh session 的改动没有破坏 CLI。
+
+版本控制前，先用编辑器在 `.gitignore` 写入 `.env`，并确认 `.env.example` 只含变量名和占位值，不含真实密钥。在这个 scratch 项目里，如果需要新仓库，可以单独初始化：
+
+```bash
+git init
+git check-ignore .env
+git status --short
+git diff --check
+```
+
+`git check-ignore .env` 必须确认 `.env` 已被忽略，`git status --short` 的待提交列表里也不能出现 `.env`。随后逐个审阅并暂存源码、测试、CLAUDE.md、`.env.example` 和其他明确要提交的文件；不要一次性暂存整个目录。再次查看 `git status --short` 后，才创建提交：
+
+```bash
+git commit -m "Build weather CLI"
+```
+
+<Checkpoint>
+你是否亲自复跑了真实 CLI，并确认 `.env` 被忽略、未进入暂存或提交内容？
+<Answer>同时满足真实运行、错误路径、fresh session 规则和密钥排除才算完成。若发现密钥已进入历史，不要继续公开仓库；先轮换密钥并按安全流程清理历史。</Answer>
+</Checkpoint>
+
+</LessonTask>
+
+<LessonTask
+  id="outcome-verified"
+  title="成果验收包：只接受真实文件与命令证据"
+  action="逐项复核六类证据，再回到前置清单手动确认成果。"
+  input="版本输出、项目文件、真实与错误路径运行结果、fresh session diff、CLAUDE.md 和版本状态。"
+  output="一个真实可运行、错误可控、规则可复现且未提交 .env 的天气 CLI。"
+>
+
+### 验收证据
+
+1. **安装登录**：本机 `claude --version` 有真实版本输出，交互会话无鉴权错误。
+2. **受监督改动**：package.json、源码和 `.env.example` 确实存在；首次写入和命令经过你的审查。
+3. **真实运行**：真实城市输出包含所查城市和当前天气字段，结果来自实际 API 调用。
+4. **错误路径**：不存在城市、缺密钥、断网均有可读错误和退出码 1；测试后已恢复密钥与网络，并重新跑通正常路径。
+5. **fresh session**：新会话无需提醒即遵守 CLAUDE.md；实际 diff 和命令结果证明 ESM、依赖、英文输出及错误约定得到遵守。
+6. **独立验收与版本控制**：你本人复跑了 CLI，`.env` 被 `.gitignore` 排除且未进入提交，工作区只包含你审阅过的版本记录。
+
+返回[60 分钟行动清单](#lesson-checklist)，按真实证据逐项手动勾选，最后再勾选“查看真实文件和命令结果，完成成果验收”。勾选只是你在本机的自我确认，**不表示系统已自动认证 CLI、外部 API 或账号结果**。
+
+</LessonTask>
+
+## 🎁 Bonus：无头模式与扩展（不计入 60 分钟）
+
+无头模式不是本课核心完成条件。`-p`（print）模式执行单条提示后直接退出；只在**隔离的一次性项目副本**里尝试，不要把真实密钥或不相关仓库暴露给任务。下面的示例只写 README：
 
 <CopyBlock
   copyId="headless"
   language="bash"
-  text={`claude -p "给 weather CLI 写一个 README.md，然后 git init 并把所有文件提交，提交信息起得像样一点"`}
+  text={`claude -p "给 weather CLI 写一个 README.md"`}
 />
 
-⚠️ **实战经验：** `-p` 模式下没人替你批权限，文件写入和命令可能静默失败——模型甚至会谎报"已完成"。如果你信任这个目录，无头任务请加 `--dangerously-skip-permissions`，并尽量在沙箱或一次性仓库里跑。这是无头模式最常见的坑，没有之一。
-
-想让 CLI 老派地挂到 PATH 上，`npm link` 依然好用——让 agent 自己配置并测试。
-
-🎉 完成。一个真实的 CLI 工具诞生了，大部分代码是 agent 写的，而且它已经懂你项目的规矩了。
-
-## 🎁 进阶挑战
+⚠️ **实战经验：** `-p` 模式下没人替你批权限，文件写入可能因权限问题没有发生，模型也可能声称“已完成”。运行后必须在隔离目录中独立查看 README 的真实内容、检查命令退出状态，并重新运行 CLI；不能相信完成声明。
 
 - **自定义斜杠命令：** 把 `.md` 文件放进 `.claude/commands/`——`/deploy`、`/review`、`/explain` 就成了你自己的可复用宏。
 - **恢复任意会话：** `claude -r`（或 `--resume <session-id>`）从上次中断的地方原样接着聊。
-- **可脚本化输出：** `claude -p --output-format json` 输出机器可读的结果——接进 CI、hooks 或其他工具。
+- **可脚本化输出：** `claude -p --output-format json` 输出机器可读的结果——接进 CI、hooks 或其他工具前仍需独立核验。
 - **MCP 服务器：** 通过 Model Context Protocol 把 Claude Code 接到你自己的工具与数据源（数据库、API、内部服务）上。
 
-## 🧠 三题自测
+## 🧠 三题证据检查
 
-<SelfTestCard id="permission-check" question="1. 在受监督的会话里，Claude Code 写文件或执行命令前应该发生什么？">
-它应该展示准备执行的动作并请求权限。检查动作后只批准符合预期的操作；自动接受模式不能代替你确认工作目录。
+<SelfTestCard id="real-run-check" question="1. 怎样证明真实城市路径确实运行成功？">
+亲自运行真实城市命令，核对输出中的城市与当前天气字段，并查看退出码。结果必须来自本次真实 API 调用，不能用教程示例或 agent 的完成声明代替。
 </SelfTestCard>
 
-<SelfTestCard id="real-run-check" question="2. 怎样确认天气 CLI 真的可用，而不是只听到 agent 说完成了？">
-用真实城市运行并检查输出，再测试不存在的城市、缺少 API 密钥和断网。错误应当清晰可读，而不是直接抛出堆栈。
+<SelfTestCard id="error-path-check" question="2. 不存在城市、缺密钥和断网分别要检查什么？">
+每种情况都要看到人类可读的错误、退出码 1 且没有直接抛出原始堆栈。缺密钥测试后恢复 .env，断网测试后恢复网络，并再跑一次真实城市确认项目已恢复。
 </SelfTestCard>
 
-<SelfTestCard id="project-memory-check" question="3. CLAUDE.md 改变了什么？无头运行结束后又必须核验什么？">
-CLAUDE.md 会把项目约定带入后续会话。无头输出仍需独立核验，因为现场没有人审批权限提示；应使用沙箱或一次性仓库，并检查实际文件和命令结果。
+<SelfTestCard id="project-memory-check" question="3. 怎样证明 fresh session 无需提醒就遵守 CLAUDE.md？">
+退出并在同一目录重新启动会话，只提出小改动而不重复规则；随后检查实际 diff 和命令结果，确认 ESM、依赖、英文输出与错误约定均被遵守。
 </SelfTestCard>
 
 ## 📚 下一步学什么
 
-<NextStep slug="cursor-basics" />
+<NextStep slug="git-basics" />
 
 ## 🔗 扩展资源
 
