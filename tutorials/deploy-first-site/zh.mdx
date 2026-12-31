@@ -1,11 +1,11 @@
 ---
 title: "1 小时部署你的第一个网站"
-description: "60 分钟让你的第一个网站上线互联网。免费，支持 HTTPS，每次 git push 自动部署。"
+description: "约 60 分钟把一个静态网站部署到真实公开网址，并在实际账号限制下核对 HTTPS 和基于 Git 的部署。"
 ---
 
 ![two black flat screen computer monitors](/tutorials/deploy-first-site/hero.jpg)
 
-读完这篇教程，你的网站将通过真实 URL 上线，有 HTTPS，完全免费，每次 git push 自动重新部署。
+完成这一小时后，你应该能把静态网站部署到真实的 `pages.dev` 网址。Cloudflare Pages 通常会提供 HTTPS 和基于 Git 的部署；账号限制、套餐变化、DNS 和构建等待时间可能不同，所以要在浏览器和控制台中核对真实结果。
 
 ## 🎯 你将构建
 
@@ -172,9 +172,13 @@ git commit -m "更新 emoji"
 git push
 ```
 
-30 秒内：Cloudflare 自动检测到 push，重新构建，更新你的网站。
+Cloudflare 应该会检测到 push 并创建新的部署。等待时间可能不同；请在控制台确认部署状态，再刷新公开网址。
 
-🎉 **持续部署流水线完成！**
+🎉 **持续部署流水线已验证！**
+
+## 最终验收
+
+满足以下条件，才算完成：公开网址能通过 HTTPS 打开，仓库中有预期的 `index.html`，控制台显示部署成功，并且第二次 Git push 产生了新部署；如果受到账号、构建或权限限制，也要记录真实限制。
 
 ## 🎁 加分项
 

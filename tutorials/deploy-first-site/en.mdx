@@ -1,11 +1,11 @@
 ---
 title: "1 Hour to Deploy Your First Site"
-description: "Get your first website live on the internet in 60 minutes. Free, with HTTPS, auto-deploys on git push."
+description: "Deploy a small static website to a real public URL in about 60 minutes, then verify HTTPS and Git-based deployments under the actual account limits."
 ---
 
 ![two black flat screen computer monitors](/tutorials/deploy-first-site/hero.jpg)
 
-By the end of this hour, your site will be live at a real URL, served over HTTPS, completely free, with auto-deploys on every git push.
+By the end of this hour, you should have a static site deployed at a real `pages.dev` URL. Cloudflare Pages normally provides HTTPS and Git-based deployments; account limits, plan changes, DNS, and build delays can vary, so verify the actual result in your browser and dashboard.
 
 ## 🎯 What You'll Build
 
@@ -172,9 +172,13 @@ git commit -m "Update emoji"
 git push
 ```
 
-Within 30 seconds: Cloudflare detects the push, rebuilds, and updates your site.
+Cloudflare should detect the push and create a new deployment. The wait time varies; confirm the deployment status in the dashboard and then refresh the public URL.
 
-🎉 **Continuous deployment pipeline complete!**
+🎉 **Continuous deployment pipeline verified!**
+
+## Final acceptance
+
+You are done when the public URL loads over HTTPS, the repository shows the expected `index.html`, the dashboard shows a successful deployment, and a second Git push produces a new deployment or a clear, documented account/build limitation.
 
 ## 🎁 Bonus
 
