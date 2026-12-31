@@ -22,7 +22,6 @@ content_status: published
 maintenance_status: needs-review
 content_tier: flagship
 track: indie-hacking
-series: indie-app-playbook
 
 translations:
   en: { status: published }

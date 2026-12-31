@@ -13,7 +13,6 @@ content_status: published
 maintenance_status: verified
 content_tier: flagship
 track: ai-tools
-series: ai-cli-path
 
 translations:
   en:
