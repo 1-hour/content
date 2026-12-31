@@ -1,0 +1,53 @@
+---
+title: "一小时上手 Codex CLI：修好计时器，亲手验证结果"
+description: "在本地 Git 练习项目里复现零值错误，让 Codex 只改一行，再验证缺省值和正常输入。"
+---
+
+厨房计时器默认运行 30 分钟。你把它调到零，它却又启动了。先别让 Codex 改代码，你能证明问题出在哪儿吗？
+
+## 0–10 分钟 · 准备练习目录
+
+准备 macOS 或 Linux 终端、Git、Node.js 20+ 和可使用 Codex 的账号。按 [Codex CLI 官方指南](https://developers.openai.com/codex/cli/) 安装，运行 `codex --version`。找不到命令时，先重开终端并检查安装。
+
+在新终端运行下面的命令。如果目录创建失败，停下来换个新名字。
+
+```bash
+mkdir timer-lab && cd timer-lab && git init
+```
+
+## 10–20 分钟 · 复现错误
+
+```bash
+echo 'module.exports = minutes => minutes || 30' > timer.cjs
+git add timer.cjs
+git diff --cached
+node -p 'require("./timer.cjs")(0)'
+```
+
+你会看到 30，而不是输入的 0。这里把初始版本放入 Git 暂存区，方便稍后用 `git diff` 查看改动。练习过程中别再次暂存。
+
+## 20–35 分钟 · 先问原因
+
+在当前目录运行 `codex`，按提示登录。保留权限检查，拒绝无关命令、练习中不必要的联网请求和目录外访问。
+
+> 只读 timer.cjs，不编辑、不执行命令。预测输入 0、5 和 undefined 的结果，解释哪些值会触发默认值，然后等我确认。
+
+对照刚才的输出。JavaScript 把零当作假值，但零是有效时长。只有 null 和 undefined 才表示缺失。
+
+## 35–50 分钟 · 只允许一次小改动
+
+> 只改 timer.cjs。保留零和正数，只有 null 和 undefined 才回退到 30。不加依赖、不执行命令、不操作 Git。展示改动后停下。
+
+另开终端进入同一目录，先审查改动，确认没有无关代码后再执行最后一行。
+
+```bash
+git status --short
+git diff
+node -e 'const t=require("./timer.cjs"); require("node:assert/strict").deepEqual([t(0),t(5),t(null),t()],[0,5,30,30]); console.log("PASS")'
+```
+
+## 50–60 分钟 · 独立验收
+
+确认输出 `PASS`，且只有默认值表达式发生变化。`??` 可行，因为它只在左侧为 null 或 undefined 时回退。如果 diff 为空，先检查当前目录和暂存区差异，别急着宣布完成。
+
+独立挑战：预测输入 0.5 的结果，再把最初的探测命令改成这个输入试一次。记下预测、实际输出和审过的那行代码。下一课：[交付一个有测试的 CLI 功能](/zh/tutorials/ai-coding-maintain-project/)。

@@ -1,0 +1,20 @@
+slug: codex-cli-basics
+category: code
+difficulty: beginner
+duration: 60
+tags: [ai, codex, agent, git, testing, cli]
+date: 2026-12-31
+updated: 2026-12-31
+published: true
+author: zoe
+
+content_status: published
+track: ai-coding
+
+series: ai-cli-path
+
+translations:
+  en:
+    status: published
+  zh:
+    status: published

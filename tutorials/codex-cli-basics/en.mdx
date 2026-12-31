@@ -1,0 +1,53 @@
+---
+title: "Codex CLI: Fix a Bug and Prove It in One Hour"
+description: "Use Codex in a tiny local Git project. Reproduce a zero-value bug, review a one-line fix and check that missing values still work."
+---
+
+A kitchen timer gets 30 minutes by default. Set it to zero and it unexpectedly starts again. Can you prove why before letting Codex change anything?
+
+## 0–10 min · Set up a sandbox
+
+Use a macOS or Linux terminal with Git, Node.js 20+ and a Codex account. Follow the [official Codex CLI installation guide](https://developers.openai.com/codex/cli/) and check `codex --version`. If the command is missing, restart the terminal and check your installation before continuing.
+
+Run this in a new terminal. If directory creation fails, stop and choose a fresh name.
+
+```bash
+mkdir timer-lab && cd timer-lab && git init
+```
+
+## 10–20 min · Catch the bug
+
+```bash
+echo 'module.exports = minutes => minutes || 30' > timer.cjs
+git add timer.cjs
+git diff --cached
+node -p 'require("./timer.cjs")(0)'
+```
+
+Expect 30, not the requested 0. Staging saves a baseline in the Git index so plain `git diff` can show later edits. Do not stage again during the exercise.
+
+## 20–35 min · Ask for a diagnosis
+
+Run `codex` here and follow the sign-in prompts if asked. Keep permission checks enabled. Decline unrelated commands, network requests for the exercise or access outside the lab.
+
+> Read only timer.cjs. No edits or commands. Predict the results for 0, 5 and undefined. Explain which values trigger the fallback. Wait for me.
+
+Compare with your observation. JavaScript treats zero as falsy, but zero is a valid duration. Only null and undefined should mean missing.
+
+## 35–50 min · Allow one change
+
+> Edit only timer.cjs. Preserve zero and positive numbers. Default null and undefined to 30. No dependencies, commands or Git operations. Show the change and stop.
+
+In a second terminal in the same folder, review the file before executing it. Stop if you see unrelated code.
+
+```bash
+git status --short
+git diff
+node -e 'const t=require("./timer.cjs"); require("node:assert/strict").deepEqual([t(0),t(5),t(null),t()],[0,5,30,30]); console.log("PASS")'
+```
+
+## 50–60 min · Verify independently
+
+Look for `PASS` and a change limited to the fallback expression. `??` works because it checks only null and undefined. An empty diff? Check your directory and the staged diff before claiming success.
+
+Solo challenge: predict the result for 0.5, then rerun the first probe with that input. Record your prediction, actual output and the reviewed line. Next: [ship a tested CLI feature](/en/tutorials/ai-coding-maintain-project/).
