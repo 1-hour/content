@@ -154,6 +154,28 @@ content_roadmap:
     zh: 让每条内容路径都能在一小时内交付并验证一个真实成果
     en: Make every content path deliver and verify one real outcome in one hour
   phases:
+    - id: content-quality-repair
+      status: in-progress
+      name:
+        zh: 现有内容修复与规整
+        en: Repair and organize existing content
+      tasks:
+        - id: core-path-repair
+          status: next
+          title:
+            zh: 修复 Git、部署、Docker 三篇 AI Coding 主路径课程
+            en: Repair Git, deployment, and Docker lessons in the AI Coding path
+        - id: thin-content-review
+          status: todo
+          title:
+            zh: 修复竞品分析、Python 基础和 Indie App 总览的薄弱部分
+            en: Review thin sections in competitive analysis, Python basics, and Indie App overview
+        - id: draft-boundary
+          status: done
+          title:
+            zh: 保持未完成双语/未实测内容为 draft，不进入正式推荐
+            en: Keep incomplete bilingual or unverified content as draft and out of recommendations
+
     - id: content-metadata-foundation
       status: next
       name:
@@ -216,7 +238,7 @@ content_roadmap:
             en: Make app-playbook the series overview and remove duplication or thin sections
 
     - id: ai-agents-cluster
-      status: in-progress
+      status: planned
       name:
         zh: AI Agents 内容集群
         en: AI Agents content cluster
