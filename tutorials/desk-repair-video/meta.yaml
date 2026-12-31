@@ -8,6 +8,11 @@ published: true
 cover: /images/tutorials/desk-repair-video.svg
 author: zoe
 
+content_status: published
+maintenance_status: verified
+content_tier: supporting
+track: creator-workflows
+
 translations:
   en:
     status: published

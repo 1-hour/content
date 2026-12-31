@@ -16,6 +16,12 @@ series:
     en: "Indie App Playbook"
     zh: "独立 App 出海指南"
 
+content_status: published
+maintenance_status: verified
+content_tier: supporting
+track: indie-hacking
+series: indie-app-playbook
+
 translations:
   en: { status: published }
   zh: { status: published }

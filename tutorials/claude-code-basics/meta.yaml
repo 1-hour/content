@@ -9,6 +9,12 @@ published: true
 cover: /images/tutorials/claude-code-basics.svg
 author: zoe
 
+content_status: published
+maintenance_status: verified
+content_tier: flagship
+track: ai-tools
+series: ai-cli-path
+
 translations:
   en:
     status: published

@@ -8,6 +8,11 @@ published: true
 cover: /images/tutorials/feynman-technique.svg
 author: zoe
 
+content_status: published
+maintenance_status: verified
+content_tier: supporting
+track: learning-foundations
+
 translations:
   en:
     status: published

@@ -8,6 +8,11 @@ published: true
 cover: /images/tutorials/python-basics.svg
 author: zoe
 
+content_status: published
+maintenance_status: needs-review
+content_tier: needs-review
+track: ai-coding
+
 translations:
   en:
     status: published

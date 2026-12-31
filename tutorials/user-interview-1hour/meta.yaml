@@ -8,6 +8,11 @@ published: true
 cover: /images/tutorials/user-interview-1hour.svg
 author: zoe
 
+content_status: published
+maintenance_status: verified
+content_tier: flagship
+track: indie-hacking
+
 translations:
   en:
     status: published

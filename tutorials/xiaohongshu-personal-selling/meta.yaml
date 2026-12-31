@@ -8,6 +8,11 @@ updated: 2026-12-26
 published: true
 author: zoe
 
+content_status: draft
+maintenance_status: needs-review
+content_tier: needs-review
+track: indie-hacking
+
 translations:
   zh:
     status: published

@@ -8,6 +8,11 @@ published: true
 cover: /images/tutorials/whatsapp-ai-automation.svg
 author: zoe
 
+content_status: published
+maintenance_status: verified
+content_tier: supporting
+track: ai-agents
+
 translations:
   en:
     status: published

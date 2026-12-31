@@ -8,6 +8,11 @@ published: true
 cover: /images/tutorials/figma-basics.svg
 author: zoe
 
+content_status: published
+maintenance_status: verified
+content_tier: supporting
+track: creator-workflows
+
 translations:
   en:
     status: published

@@ -8,6 +8,11 @@ published: true
 cover: /images/tutorials/competitive-analysis.svg
 author: zoe
 
+content_status: published
+maintenance_status: needs-review
+content_tier: needs-review
+track: indie-hacking
+
 translations:
   en:
     status: published

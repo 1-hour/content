@@ -8,6 +8,12 @@ updated: 2026-12-31
 published: true
 author: zoe
 
+content_status: published
+maintenance_status: verified
+content_tier: flagship
+track: ai-coding
+series: ai-cli-path
+
 translations:
   en:
     status: published

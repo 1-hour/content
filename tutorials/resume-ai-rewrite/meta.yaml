@@ -8,6 +8,11 @@ published: true
 cover: /images/tutorials/resume-ai-rewrite.svg
 author: zoe
 
+content_status: published
+maintenance_status: verified
+content_tier: supporting
+track: ai-tools
+
 translations:
   en:
     status: published
