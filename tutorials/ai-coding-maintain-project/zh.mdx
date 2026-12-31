@@ -1,0 +1,104 @@
+---
+title: "1 小时用 AI Coding Agent 交付一个真实改动"
+description: "把一个小需求变成经过测试、审查和提交的代码改动，不把未验证的完成声明当作证据。"
+---
+
+By the end of this hour, you will have one small feature change in a disposable local project, a passing test, a reviewed diff, and a Git commit you can revert. The example is deliberately local and dependency-light: a tiny Node.js CLI gains a `--json` output mode.
+
+This is the maintenance skill after an agent introduction. You give the agent a bounded issue, review its plan, approve small actions, and accept the change only after your own checks pass.
+
+## 你将完成什么
+
+A `notes` CLI that reads a text file and prints a summary. The starting project has human-readable output; your change adds `--json` for another script to consume.
+
+<details className="not-prose my-6 rounded-lg border bg-muted/20 p-4"><summary className="min-h-11 cursor-pointer font-semibold">View the 60-minute time breakdown</summary><div className="pt-3"><TimeBlock start="0" end="10" title="Create and inspect the disposable project" /><TimeBlock start="10" end="20" title="Write the issue and acceptance criteria" /><TimeBlock start="20" end="38" title="在监督下实现" /><TimeBlock start="38" end="50" title="Run tests and review the diff" /><TimeBlock start="50" end="60" title="Commit and record the rollback point" /></div></details>
+
+## 前置要求
+
+- Node.js 18+ and Git
+- An AI coding agent that can read/edit files and run commands
+- Basic terminal and JavaScript familiarity
+- A disposable directory; never use production data or real secrets
+
+<StepChecklist title="60 分钟行动清单" items={[{ id: 'prepare', label: '创建一次性项目并确认 Git 状态干净' }, { id: 'specify', label: '先写 issue 和验收标准，再开始实现' }, { id: 'implement', label: '审查 Agent 计划并批准范围明确的改动' }, { id: 'verify', label: '跑测试、手工验证并检查完整 diff' }, { id: 'commit', label: '创建清晰 commit 并证明存在回滚点' }, { id: 'outcome-verified', label: '记录真实结果，包括阻塞' }]} />
+
+<LessonTask id="prepare" title="Step 1: 准备一次性项目 (0–10 min)" action="Create a small local project, initialize Git, and prove the baseline works." input="A terminal, Node.js 18+, and a disposable directory." output="A clean repository with a passing baseline command.">
+<CopyBlock copyId="prepare" language="bash" text={`mkdir ai-notes-change && cd ai-notes-change
+cat > package.json <<'JSON'
+{"scripts":{"test":"node --test"},"type":"module"}
+JSON
+cat > notes.js <<'JS'
+import fs from 'node:fs';
+const file = process.argv[2] ?? 'notes.txt';
+const text = fs.readFileSync(file, 'utf8');
+const lines = text.split(/\\r?\\n/).filter(Boolean);
+console.log(\`${file}: lines=${lines.length} chars=${text.length}\`);
+JS
+printf 'First note\\nSecond note\\n' > notes.txt
+node notes.js notes.txt
+git init && git add . && git commit -m "chore: establish notes cli baseline"
+git status --short`} />
+
+如果基线失败，保留真实错误并先修好，再让 Agent 参与。
+<Checkpoint>Do you see two notes and a clean `git status`?</Checkpoint>
+</LessonTask>
+
+<LessonTask id="specify" title="Step 2: 写一个小 issue (10–20 min)" action="Define the change in observable terms before asking the agent to edit." input="The baseline CLI and one narrow feature request." output="An issue with acceptance criteria and non-goals.">
+Create `ISSUE.md` with this scope:
+
+<CopyBlock copyId="issue" language="markdown" text={`# Add JSON output
+
+Add a --json flag to notes.js.
+
+Acceptance criteria:
+- the existing human output still works;
+- --json prints valid JSON with file, lines, and chars;
+- missing files return a non-zero exit code;
+- add tests for JSON and the missing-file failure;
+- add no runtime dependency.
+
+Non-goals: no parser library, no output redesign, no unrelated files.`} />
+
+先让 Agent 阅读 issue、检查仓库并提出计划；批准计划中的文件和测试前，不要让它实现。
+<Checkpoint>Can you explain how every criterion will be checked?</Checkpoint>
+</LessonTask>
+
+<LessonTask id="implement" title="Step 3: 在监督下实现 (20–38 min)" action="Approve the plan, then review each file write and command." input="ISSUE.md, a clean baseline, and an agent session." output="A minimal implementation and tests.">
+Use a bounded brief:
+
+<CopyBlock copyId="brief" language="text" text={`Read ISSUE.md and inspect the files. First explain your plan and list the files you will change. Do not modify files until I approve. Keep the solution dependency-free. After approval, implement the smallest change, add tests for every criterion, and run the test command.`} />
+
+如果 Agent 修改无关文件就暂停。进度描述不是证据，文件和测试输出才是。
+<Checkpoint>Does the implementation stay in scope and keep runtime dependencies unchanged?</Checkpoint>
+</LessonTask>
+
+<LessonTask id="verify" title="Step 4: 测试并审查 diff (38–50 min)" action="Run tests, exercise the CLI, and inspect every changed line." input="The implementation and tests." output="Passing tests and a diff you understand.">
+<CopyBlock copyId="verify" language="bash" text={`npm test
+node notes.js notes.txt
+node notes.js --json notes.txt
+node notes.js missing.txt; test $? -ne 0
+git diff HEAD
+git status --short`} />
+
+The JSON must parse and contain the expected fields. A missing file must fail. Look for accidental changes, hard-coded paths, swallowed errors, and unrequested dependencies.
+<Checkpoint>Can every acceptance criterion point to a passing test or manual result?</Checkpoint>
+</LessonTask>
+
+<LessonTask id="commit" title="Step 5: 提交并记录回滚 (50–60 min)" action="Create a reviewable commit and verify the recovery path." input="Passing tests and a reviewed diff." output="A named commit and a rollback command.">
+<CopyBlock copyId="commit" language="bash" text={`git add notes.js test* ISSUE.md package.json
+git commit -m "feat: add json output to notes cli"
+git show --stat --oneline HEAD
+git log -1 --oneline
+git revert --no-edit HEAD`} />
+
+In a shared branch, prefer a new revert commit over rewriting published history. Record what actually happened, including any limitation.
+<Checkpoint>Do you have a commit you understand, passing verification, and a clear recovery path?</Checkpoint>
+</LessonTask>
+
+## 最终验收
+
+You are done when human output still works, JSON is valid, missing files fail, tests cover the new behavior, `git show` contains only intended changes, and the commit can be reverted without guessing.
+
+## 下一步
+
+Continue to [Git basics](/en/tutorials/git-basics/) to practice branching, review, and recovery. Then try [Deploy your first site](/en/tutorials/deploy-first-site/).
