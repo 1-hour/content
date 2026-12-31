@@ -160,17 +160,17 @@ content_roadmap:
         en: Content status and metadata foundation
       tasks:
         - id: inventory-and-status
-          status: todo
+          status: done
           title:
             zh: 为全部教程补齐 track、series、content_status、maintenance_status
             en: Add track, series, content_status, and maintenance_status to every tutorial
         - id: separate-drafts
-          status: todo
+          status: done
           title:
             zh: 将 draft/待验证内容排除出正式推荐和成果路径
             en: Exclude draft and unverified tutorials from recommendations and outcome paths
         - id: flagship-supporting-review
-          status: todo
+          status: done
           title:
             zh: 标记 Flagship、Supporting、Needs review、Draft 四类状态
             en: Mark Flagship, Supporting, Needs review, and Draft states
