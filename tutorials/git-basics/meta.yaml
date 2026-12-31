@@ -13,6 +13,8 @@ maintenance_status: needs-review
 content_tier: flagship
 track: ai-coding
 
+series: ai-cli-path
+
 translations:
   en: { status: published }
   zh: { status: published }
