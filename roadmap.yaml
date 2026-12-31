@@ -14,7 +14,7 @@ paths:
     description:
       zh: 从受监督的 Claude Code 操作，到可复现的 Git 工作流。
       en: Move from supervised Claude Code sessions to a repeatable Git workflow.
-    tutorials: [claude-code-basics, git-basics]
+    tutorials: [claude-code-basics, ai-coding-maintain-project, git-basics]
   - id: xiaohongshu-digital-product
     outcome:
       zh: 从小红书定位到数字商品上架
