@@ -19,6 +19,15 @@ Create tutorials that help a learner deliver one real, inspectable result in abo
 
 ## Required workflow
 
+### 0. Preflight before writing
+
+- Read this skill and inspect one recent bilingual tutorial with the same interaction level.
+- Confirm whether the tutorial uses `StepChecklist`, `LessonTask`, `CopyBlock`, `Checkpoint`, `Answer`, or other framework components.
+- If it uses interactive pilot components, add the slug to the framework pilot allowlist before treating the tutorial as buildable.
+- When adding one published tutorial, expect the catalog count and exact-count Playwright assertions to change. Search for the previous count and update the assertions deliberately.
+- In MDX code examples, escape JavaScript template placeholders such as `${file}` as `\${file}` so MDX does not evaluate them at build time.
+- Never write a large MDX file through an unreviewed shell heredoc containing template syntax; prefer the file-writing tool and then inspect the generated file.
+
 ### 1. Choose the outcome
 
 Before writing, state:
@@ -105,10 +114,11 @@ For interactive pilot components, follow the exact syntax used by `claude-code-b
 
 ### Validation
 
-Run from the content repository:
+Run the content preflight from the content repository:
 
 ```bash
-python3 scripts/validate-fact-sources.py
+git diff --check
+# inspect meta.yaml, sources, dates, and both locale files manually
 ```
 
 Then build and run the framework regression from the sibling site repository:
