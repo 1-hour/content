@@ -182,7 +182,7 @@ content_roadmap:
             en: Check outcome, steps, limits, and acceptance parity across locales
 
     - id: ai-coding-path
-      status: in-progress
+      status: done
       name:
         zh: AI Coding 路径规整
         en: AI Coding path cleanup
@@ -199,18 +199,18 @@ content_roadmap:
             en: Add FAQ and cheatsheet for approvals, context, CLAUDE.md, tests, and rollback
 
     - id: indie-app-series
-      status: planned
+      status: in-progress
       name:
         zh: Indie App 系列规整
         en: Indie App series cleanup
       tasks:
         - id: indie-series-navigation
-          status: todo
+          status: done
           title:
             zh: 统一 7 篇课程的系列导航、标题、验收标准和下一课
             en: Unify navigation, titles, acceptance, and next lessons across the seven-part series
         - id: app-playbook-review
-          status: todo
+          status: in-progress
           title:
             zh: 将 app-playbook 定位为系列总览并清理重复/过薄内容
             en: Make app-playbook the series overview and remove duplication or thin sections
