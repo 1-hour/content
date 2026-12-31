@@ -99,6 +99,7 @@ layers:
     categories: [code, automation]
     tutorials:
       - claude-code-basics
+      - ai-coding-maintain-project
       - python-basics
       - git-basics
       - docker-basics
@@ -192,7 +193,7 @@ content_roadmap:
             zh: 整理 Claude Code、AI Coding、Git、部署、Docker 的顺序和内链
             en: Order and interlink Claude Code, AI Coding, Git, deployment, and Docker
         - id: ai-coding-faq
-          status: todo
+          status: done
           title:
             zh: 补权限审批、上下文、CLAUDE.md、测试与回滚 FAQ/速查表
             en: Add FAQ and cheatsheet for approvals, context, CLAUDE.md, tests, and rollback
