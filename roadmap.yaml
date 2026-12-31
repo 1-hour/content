@@ -237,6 +237,33 @@ content_roadmap:
             zh: 将 app-playbook 定位为系列总览并清理重复/过薄内容
             en: Make app-playbook the series overview and remove duplication or thin sections
 
+    - id: personal-agent-series
+      status: planned
+      name:
+        zh: Personal Agent 与 Agent 效率系列
+        en: Personal Agents and Agent Efficiency
+      tasks:
+        - id: agent-series-inventory
+          status: next
+          title:
+            zh: 整理 Claude Code、Cursor、Slack/WhatsApp AI、AI 客服等现有 Agent 内容
+            en: Organize existing Claude Code, Cursor, Slack/WhatsApp AI, and AI customer-service content
+        - id: personal-agent-muse
+          status: todo
+          title:
+            zh: 新增个人 Agent/Muse 工作流：记忆、工具、审批、日常任务和复盘
+            en: Add a personal Agent/Muse workflow for memory, tools, approvals, daily tasks, and review
+        - id: domestic-workbuddy
+          status: todo
+          title:
+            zh: 评估国产 WorkBuddy 等工具，按真实可用能力写对比和实测课
+            en: Evaluate domestic tools such as WorkBuddy and write capability-based comparisons and hands-on lessons
+        - id: agent-efficiency-path
+          status: todo
+          title:
+            zh: 形成从单工具使用到个人 Agent 系统的成果路径
+            en: Build an outcome path from single-tool use to a personal Agent system
+
     - id: ai-agents-cluster
       status: planned
       name:

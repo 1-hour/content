@@ -4,12 +4,12 @@ difficulty: beginner
 duration: 60
 tags: [headlines, copywriting, viral, formulas]
 date: 2026-07-27
-published: true
+published: false
 cover: /images/tutorials/viral-headlines.svg
 author: zoe
 
-content_status: published
-maintenance_status: verified
+content_status: archived
+maintenance_status: archived
 content_tier: supporting
 track: creator-workflows
 
