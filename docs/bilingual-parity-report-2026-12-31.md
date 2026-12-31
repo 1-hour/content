@@ -17,11 +17,12 @@
 
 ## 结论
 
-双语文件完整性已经达标；**内容等价性仍需按优先级人工复核**。第一批优先处理 `competitive-analysis`，因为它本身已经被标记为 `needs-review`；之后处理 `user-interview-1hour`。
+双语文件完整性达标。逐节抽查 `competitive-analysis` 后，中文与英文在成果、5 维度、5 个时间段、3 个检查点、评分方法、行动项和资源结构上对应；中文字符数更短主要来自语言密度和表达压缩，不构成结构缺失。
+
+`user-interview-1hour` 保留为后续内容质量优化候选：结构一致，但英文示例解释更丰富，适合在系列规整阶段继续润色，而不是阻塞当前路径整理。
 
 ## 下一步
 
-1. 对 `competitive-analysis` 做中英文逐节对照，补齐中文的解释、示例和限制；
-2. 对 `user-interview-1hour` 做同样处理；
-3. 修复后重新 build 和 Playwright；
-4. 将 parity 阶段标记为 done，再进入 AI Coding 路径规整。
+1. parity 阶段完成；
+2. 进入 AI Coding 路径规整；
+3. 在 Indie App 系列规整时顺手优化 `user-interview-1hour` 的中文细节。

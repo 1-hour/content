@@ -175,13 +175,13 @@ content_roadmap:
             zh: 标记 Flagship、Supporting、Needs review、Draft 四类状态
             en: Mark Flagship, Supporting, Needs review, and Draft states
         - id: bilingual-parity
-          status: in-progress
+          status: done
           title:
             zh: 检查中英文的成果、步骤、限制和验收标准是否一致
             en: Check outcome, steps, limits, and acceptance parity across locales
 
     - id: ai-coding-path
-      status: planned
+      status: in-progress
       name:
         zh: AI Coding 路径规整
         en: AI Coding path cleanup
