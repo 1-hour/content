@@ -146,3 +146,82 @@ layers:
       - app-growth-loop
       - app-niche-positioning
       - app-playbook
+
+# 内容运营路线图：先规整真源，再扩充主题集群。
+content_roadmap:
+  north_star:
+    zh: 让每条内容路径都能在一小时内交付并验证一个真实成果
+    en: Make every content path deliver and verify one real outcome in one hour
+  phases:
+    - id: content-metadata-foundation
+      status: next
+      name:
+        zh: 内容状态与元数据规整
+        en: Content status and metadata foundation
+      tasks:
+        - id: inventory-and-status
+          status: todo
+          title:
+            zh: 为全部教程补齐 track、series、content_status、maintenance_status
+            en: Add track, series, content_status, and maintenance_status to every tutorial
+        - id: separate-drafts
+          status: todo
+          title:
+            zh: 将 draft/待验证内容排除出正式推荐和成果路径
+            en: Exclude draft and unverified tutorials from recommendations and outcome paths
+        - id: flagship-supporting-review
+          status: todo
+          title:
+            zh: 标记 Flagship、Supporting、Needs review、Draft 四类状态
+            en: Mark Flagship, Supporting, Needs review, and Draft states
+        - id: bilingual-parity
+          status: todo
+          title:
+            zh: 检查中英文的成果、步骤、限制和验收标准是否一致
+            en: Check outcome, steps, limits, and acceptance parity across locales
+
+    - id: ai-coding-path
+      status: planned
+      name:
+        zh: AI Coding 路径规整
+        en: AI Coding path cleanup
+      tasks:
+        - id: ai-coding-path-integrate
+          status: todo
+          title:
+            zh: 整理 Claude Code、AI Coding、Git、部署、Docker 的顺序和内链
+            en: Order and interlink Claude Code, AI Coding, Git, deployment, and Docker
+        - id: ai-coding-faq
+          status: todo
+          title:
+            zh: 补权限审批、上下文、CLAUDE.md、测试与回滚 FAQ/速查表
+            en: Add FAQ and cheatsheet for approvals, context, CLAUDE.md, tests, and rollback
+
+    - id: indie-app-series
+      status: planned
+      name:
+        zh: Indie App 系列规整
+        en: Indie App series cleanup
+      tasks:
+        - id: indie-series-navigation
+          status: todo
+          title:
+            zh: 统一 7 篇课程的系列导航、标题、验收标准和下一课
+            en: Unify navigation, titles, acceptance, and next lessons across the seven-part series
+        - id: app-playbook-review
+          status: todo
+          title:
+            zh: 将 app-playbook 定位为系列总览并清理重复/过薄内容
+            en: Make app-playbook the series overview and remove duplication or thin sections
+
+    - id: ai-agents-cluster
+      status: planned
+      name:
+        zh: AI Agents 内容集群
+        en: AI Agents content cluster
+      tasks:
+        - id: agent-foundations
+          status: todo
+          title:
+            zh: 撰写 Agent 基础、工具调用、权限边界、失败与人工接管三篇实测课
+            en: Write three hands-on lessons on agent basics, tools, boundaries, failure, and handoff
