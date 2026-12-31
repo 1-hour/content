@@ -210,13 +210,13 @@ content_roadmap:
             zh: 统一 7 篇课程的系列导航、标题、验收标准和下一课
             en: Unify navigation, titles, acceptance, and next lessons across the seven-part series
         - id: app-playbook-review
-          status: in-progress
+          status: done
           title:
             zh: 将 app-playbook 定位为系列总览并清理重复/过薄内容
             en: Make app-playbook the series overview and remove duplication or thin sections
 
     - id: ai-agents-cluster
-      status: planned
+      status: in-progress
       name:
         zh: AI Agents 内容集群
         en: AI Agents content cluster
