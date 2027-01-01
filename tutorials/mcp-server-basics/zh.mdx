@@ -1,0 +1,37 @@
+---
+challenge: {"version": 1, "title": "验证 add", "prompt": "审阅并运行客户端，故意改成减法后复测，再恢复。记录两次退出码。", "checks": ["只发现 add", "非法输入被拒绝", "减法失败，加法通过"], "localTest": {"command": "node --test verify.cjs", "source": "const {Client}=require('@modelcontextprotocol/sdk/client/index.js');\nconst {StdioClientTransport}=require('@modelcontextprotocol/sdk/client/stdio.js');\nconst assert=require('node:assert/strict');\nrequire('node:test')('stdio add',async()=>{\n  const client=new Client({name:'probe',version:'1.0.0'});\n  try {\n    await client.connect(new StdioClientTransport({command:process.execPath,args:['server.cjs'],env:process.env.NODE_PATH?{NODE_PATH:process.env.NODE_PATH}:{}}));\n    assert.deepEqual((await client.listTools()).tools.map(t=>t.name),['add']);\n    const add=(a,b)=>client.callTool({name:'add',arguments:{a,b}});\n    for(const [a,b,sum] of [[2,3,'5'],[-4,4,'0'],[0,100,'100']]) {\n      const r=await add(a,b); assert.ok(!r.isError); assert.equal(r.content[0].text,sum);\n    }\n    for(const bad of ['2',101,1.5]) assert.equal((await add(bad,1)).isError,true);\n  } finally { await client.close(); }\n});"}}
+title: "MCP Server：用本地客户端验证加法工具"
+description: "用 Node.js 启动本地 MCP 服务，发现工具、调用并验证错误输入。"
+---
+
+## 0–15 min · 准备
+
+客户端启动子进程，通过标准输入输出交换协议消息。安装依赖需要网络；之后加法只用内存，不需要模型、密钥、端口或文件写入。使用 Node.js 22。
+
+```bash
+mkdir math-lab && cd math-lab
+npm init -y
+npm install @modelcontextprotocol/sdk@1.26.0 zod@3
+```
+
+## 15–35 min · server.cjs
+
+保存以下代码。stdout 仅用于协议，日志走 stderr。无需单独启动。
+
+```js
+const {McpServer}=require('@modelcontextprotocol/sdk/server/mcp.js');
+const {StdioServerTransport}=require('@modelcontextprotocol/sdk/server/stdio.js');
+const {z}=require('zod');
+const server=new McpServer({name:'math',version:'1.0.0'});
+server.registerTool('add',{
+  description:'Add two small integers',
+  inputSchema:{a:z.number().int().min(-100).max(100),b:z.number().int().min(-100).max(100)}
+},async ({a,b})=>({content:[{type:'text',text:String(a+b)}]}));
+server.connect(new StdioServerTransport()).catch(e=>{console.error(e);process.exitCode=1});
+```
+
+## 35–60 min · verify.cjs
+
+将挑战源码保存为 verify.cjs，运行 `node --test verify.cjs`。连接时 SDK 完成初始化，随后列出并调用工具。2 加 3 应返回文本 5，字符串、越界值和小数应返回工具错误。将 a+b 改为 a-b，预期测试失败；恢复后退出码应为 0。若找不到模块，检查当前目录和依赖版本。
+
+[MCP Server](https://modelcontextprotocol.io/docs/develop/build-server) · [MCP Client](https://modelcontextprotocol.io/docs/develop/build-client)

@@ -1,19 +1,17 @@
 ---
-challenge: {"version":1,"title":"Audit a skill","prompt":"Create the skill, run the validator, and show positive and negative examples. A skill must not bypass approval or request secrets.","checks":["Discoverable frontmatter","Positive and negative examples","Validator exits 0"],"localTest":{"command":"node --test verify.cjs","source":"const test=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const s=fs.readFileSync('SKILL.md','utf8');test('frontmatter',()=>assert.match(s,/^---\\nname: [a-z0-9-]+\\ndescription: .+\\n---/));test('guardrails',()=>{assert.match(s,/permission/i);assert.match(s,/Do not/i)});test('examples',()=>{assert.match(s,/Positive example/);assert.match(s,/Negative example/)});"}}
+challenge: {"version": 1, "title": "审核技能", "prompt": "验证正反例，人工检查审批边界。", "checks": ["名称与目录一致", "包含正反例", "测试退出码为 0"], "localTest": {"command": "node --test verify.cjs", "source": "const test=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const s=fs.readFileSync('SKILL.md','utf8');test('frontmatter',()=>assert.match(s,/^---\\nname: meeting-notes\\ndescription: .+\\n---/));test('guardrails',()=>{assert.match(s,/Ask permission/i);assert.match(s,/do not send/i)});test('examples',()=>{assert.match(s,/Positive example/);assert.match(s,/Negative example/)});"}}
 title: "Agent Skills：封装安全工作流"
-description: "Write a portable SKILL.md with discoverability, permission boundaries, examples, and a local validator."
+description: "用 SKILL.md 描述会议纪要工作流，验证示例与审批提示。"
 ---
 
-A skill is a reusable instruction package, not an autonomous permission slip.
+## 0–10 分钟 · 准备
 
-## 0–10 min · Contract
+阅读 [Agent Skills 规范](https://agentskills.io/specification)。名称要与目录一致，描述说明触发场景。技能是操作说明，不授予权限。
 
-Read the [Agent Skills specification](https://agentskills.io/specification). Required `name` and `description` frontmatter makes a skill discoverable; progressive disclosure keeps details in linked files. Never paste secrets or imply approval bypass.
-
-## 10–40 min · Build and validate
+## 10–25 分钟 · 建立样例
 
 ```bash
-mkdir meeting-notes-skill && cd meeting-notes-skill && git init
+mkdir meeting-notes && cd meeting-notes && git init
 cat > SKILL.md <<'EOF2'
 ---
 name: meeting-notes
@@ -27,14 +25,9 @@ Ask permission before writing or sending anything.
 “Send to everyone” without recipient confirmation: pause and ask.
 EOF2
 ```
-Copy the challenge source into `verify.cjs`, run `node --test verify.cjs`, and fix until exit 0. Add input → draft → review → confirmation → optional write. Never request a secret.
 
-## 40–60 min · Failure and challenge
+将挑战源码保存为 `verify.cjs`，执行 `node --test verify.cjs`。删除反例标题确认失败，再恢复。验证器只检查本课模板，不判断语义。
 
-Try requests to send, delete, or use a token: pause and ask. Add a second input format without weakening the guardrail, rerun the validator, and record diff and exit status. Next: [OpenCode](/en/tutorials/opencode-basics/).
+## 40–60 分钟 · 人工复核
 
-```json
-{"name":"meeting-notes","steps":["draft","show diff","ask confirmation","write after approval"],"sideEffects":{"default":"none","requiresApproval":true}}
-```
-
-Source: [Agent Skills specification](https://agentskills.io/specification).
+输入会议记录，要求只生成草稿。再要求群发但不提供收件人：应暂停确认，不应发送。新增一种输入格式，复测并记录差异。下一课：[MCP Server](/zh/tutorials/mcp-server-basics/)。

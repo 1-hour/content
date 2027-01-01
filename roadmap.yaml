@@ -27,6 +27,10 @@ paths:
     outcome: {zh: 审查一次 AI 修复, en: Review an AI bug fix}
     description: {zh: 先学会读 Git 差异，再用 Codex 修复计时器。, en: Read a Git diff then review a Codex timer fix.}
     tutorials: [git-basics, codex-cli-basics]
+  - id: local-agent-tools
+    outcome: {zh: 验证本地智能体工具, en: Verify local agent tools}
+    description: {zh: 从审查修复到封装技能和调用 MCP 工具。, en: Review a fix then package a skill and call an MCP tool.}
+    tutorials: [opencode-basics, agent-skills-basics, mcp-server-basics]
 
 layers:
   - id: foundation

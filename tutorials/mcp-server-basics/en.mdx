@@ -1,0 +1,37 @@
+---
+challenge: {"version": 1, "title": "Verify add", "prompt": "Review and run the client. Substitute subtraction, retest, restore and record both exit codes.", "checks": ["Only add discovered", "Invalid inputs rejected", "Subtraction fails; addition passes"], "localTest": {"command": "node --test verify.cjs", "source": "const {Client}=require('@modelcontextprotocol/sdk/client/index.js');\nconst {StdioClientTransport}=require('@modelcontextprotocol/sdk/client/stdio.js');\nconst assert=require('node:assert/strict');\nrequire('node:test')('stdio add',async()=>{\n  const client=new Client({name:'probe',version:'1.0.0'});\n  try {\n    await client.connect(new StdioClientTransport({command:process.execPath,args:['server.cjs'],env:process.env.NODE_PATH?{NODE_PATH:process.env.NODE_PATH}:{}}));\n    assert.deepEqual((await client.listTools()).tools.map(t=>t.name),['add']);\n    const add=(a,b)=>client.callTool({name:'add',arguments:{a,b}});\n    for(const [a,b,sum] of [[2,3,'5'],[-4,4,'0'],[0,100,'100']]) {\n      const r=await add(a,b); assert.ok(!r.isError); assert.equal(r.content[0].text,sum);\n    }\n    for(const bad of ['2',101,1.5]) assert.equal((await add(bad,1)).isError,true);\n  } finally { await client.close(); }\n});"}}
+title: "MCP Server: test an addition tool over stdio"
+description: "Launch a local Node.js MCP server, discover its tool and verify both results and rejected inputs."
+---
+
+## 0–15 min · Setup
+
+The client starts a child process and exchanges protocol messages over standard streams. Installation needs network access; addition runs in memory without a model, keys, ports or file writes. Use Node.js 22.
+
+```bash
+mkdir math-lab && cd math-lab
+npm init -y
+npm install @modelcontextprotocol/sdk@1.26.0 zod@3
+```
+
+## 15–35 min · server.cjs
+
+Save this file. Reserve stdout for the protocol and log to stderr. Do not start it separately.
+
+```js
+const {McpServer}=require('@modelcontextprotocol/sdk/server/mcp.js');
+const {StdioServerTransport}=require('@modelcontextprotocol/sdk/server/stdio.js');
+const {z}=require('zod');
+const server=new McpServer({name:'math',version:'1.0.0'});
+server.registerTool('add',{
+  description:'Add two small integers',
+  inputSchema:{a:z.number().int().min(-100).max(100),b:z.number().int().min(-100).max(100)}
+},async ({a,b})=>({content:[{type:'text',text:String(a+b)}]}));
+server.connect(new StdioServerTransport()).catch(e=>{console.error(e);process.exitCode=1});
+```
+
+## 35–60 min · verify.cjs
+
+Save the challenge source as verify.cjs and run `node --test verify.cjs`. The SDK initializes on connect, then the client lists and calls tools. Expect text 5 for 2 plus 3 and tool errors for strings, out-of-range numbers and fractions. Change a+b to a-b to see failure; restore for exit 0. For missing modules check the working directory and dependency versions.
+
+[MCP Server](https://modelcontextprotocol.io/docs/develop/build-server) · [MCP Client](https://modelcontextprotocol.io/docs/develop/build-client)

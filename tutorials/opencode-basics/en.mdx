@@ -1,5 +1,5 @@
 ---
-challenge: {"version":1,"title":"Verify before edit","prompt":"Run the local test, ask OpenCode for a minimal proposal, review the diff, and rerun. Do not claim success without exit 0.","checks":["Predicted and actual output recorded","Diff is minimal","Independent test exits 0"],"localTest":{"command":"node --test verify.cjs","source":"const test=require('node:test');const assert=require('node:assert/strict');const f=require('./price.cjs');for(const [x,y] of [[0,0],[10,10],[null,99],[undefined,99]])test(String(x),()=>assert.equal(f(x),y));"}}
+challenge: {"version": 1, "title": "Verify before edit", "prompt": "Run the local test, ask OpenCode for a minimal proposal, review the diff, and rerun. Do not claim success without exit 0.", "checks": ["Predicted and actual output recorded", "Diff is minimal", "Independent test exits 0"], "localTest": {"command": "node --test verify.cjs", "source": "const test=require('node:test');const assert=require('node:assert/strict');const f=require('./price.cjs');for(const [x,y] of [[0,0],[10,10],[null,99],[undefined,99]])test(String(x),()=>assert.equal(f(x),y));"}}
 title: "OpenCode: make a small fix you can prove"
 description: "Use OpenCode in a disposable Git project with visible approvals and independent tests."
 ---
