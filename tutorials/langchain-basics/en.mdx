@@ -1,11 +1,30 @@
 ---
-title: "1 Hour to LangChain: Build Your First LLM App That Actually Does Something"
-description: "Build a functional AI research assistant that summarizes web articles and answers questions about them in 60 minutes."
+title: "How to Use LangChain in Python: Build Your First Prompt Chain"
+description: "Run a LangChain Core 1.x example without an API key. Inspect the prompt before connecting a model, then study a legacy article assistant."
 ---
 
-![gray and black laptop computer on surface](/tutorials/langchain-basics/hero.jpg)
+Start with a local test. Save the Python block as demo.py. In a fresh Python 3.12 environment, run `python -m pip install langchain-core==1.9.8`, then `python demo.py`.
 
-By the end of this hour, you'll have a working AI research assistant that can fetch any web article, summarize it, and answer specific questions about the content using LangChain and OpenAI.
+```python
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.runnables import RunnableLambda
+
+prompt = ChatPromptTemplate.from_template('Summarize: {article}')
+chain = prompt | RunnableLambda(lambda value: value.to_messages()[0].content)
+result = chain.invoke({'article': 'The library opens at nine.'})
+assert result == 'Summarize: The library opens at nine.'
+print(result)
+```
+
+```text
+Summarize: The library opens at nine.
+```
+
+The pipe passes a prompt value to the next step. We read the first message instead of calling a model: the output is an instruction, not a summary. Change the article and the assertion together. What happens if you rename the input key but not the template?
+
+## Legacy article assistant (reference only)
+
+The remaining examples use older LangChain imports and are not tested with 1.x. Do not install them in the environment above. The sample dialogue is illustrative.
 
 ## 🎯 What You'll Build
 

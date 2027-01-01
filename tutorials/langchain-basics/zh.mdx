@@ -1,11 +1,30 @@
 ---
-title: "1 小时上手 LangChain：构建你的第一个实用 AI 应用"
-description: "60 分钟内构建一个功能完整的 AI 研究助手，能够总结网页文章并回答相关问题。"
+title: "Python 如何使用 LangChain：搭建第一条提示词链"
+description: "用 LangChain Core 1.x 离线检查提示词，无需 API Key。再通过旧版文章助手理解摘要和问答流程。"
 ---
 
-![gray and black laptop computer on surface](/tutorials/langchain-basics/hero.jpg)
+将下方代码保存为 demo.py。在新的 Python 3.12 环境执行 `python -m pip install langchain-core==1.9.8`，然后执行 `python demo.py`。
 
-学完这一小时，你将拥有一个可工作的 AI 研究助手，它能够抓取任意网页文章、生成智能摘要，并使用 LangChain 和 OpenAI 回答内容相关问题。
+```python
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.runnables import RunnableLambda
+
+prompt = ChatPromptTemplate.from_template('Summarize: {article}')
+chain = prompt | RunnableLambda(lambda value: value.to_messages()[0].content)
+result = chain.invoke({'article': 'The library opens at nine.'})
+assert result == 'Summarize: The library opens at nine.'
+print(result)
+```
+
+```text
+Summarize: The library opens at nine.
+```
+
+管道把提示词对象传给下一步。这里读取第一条消息，不调用模型，所以输出是指令而非摘要。试着同时修改文章和断言；如果只改输入键名而不改模板，会发生什么？
+
+## 旧版文章助手（仅供参考）
+
+以下示例使用旧版 LangChain 导入路径，未在 1.x 验证。不要在上面的环境中安装旧示例依赖。对话为示意。
 
 ## 🎯 成果展示
 
