@@ -1,5 +1,5 @@
 ---
-challenge: {"version": 1, "title": "独立挑战 · 补全启动说明", "prompt": "选一个干净的练习仓库，自己设计 Codex CLI 提示词，让新同事能按 README 启动项目。", "checks": ["我先让 Codex 只读分析，并确认了项目的启动命令。", "我让它只改 README，写明前置条件和启动步骤。", "我检查了 git diff 和 git status，确认没有无关改动，并对照项目配置核实了命令。"]}
+challenge: {"version": 2, "title": "验证计时器", "prompt": "先审阅项目和下方测试。在项目根目录新建 verify.cjs，复制测试，手动运行命令。退出码 0 表示列出的用例通过；失败时按用例修复并重跑。不上传结果。", "checks": ["我先预测了各项结果。", "我审阅了改动，并记录了实际输出和退出码。"], "localTest": {"command": "node --test verify.cjs", "source": "const test = require('node:test');\nconst assert = require('node:assert/strict');\nconst timer = require('./timer.cjs');\nfor (const [input, expected] of [[0,0],[0.5,0.5],[5,5],[null,30],[undefined,30]]) {\n  test(`timer(${input}) -> ${expected}`, () => assert.equal(timer(input), expected));\n}\ntest('omitted -> 30', () => assert.equal(timer(), 30));"}}
 title: "一小时上手 Codex CLI：修好计时器，亲手验证结果"
 description: "在本地 Git 练习项目里复现零值错误，让 Codex 只改一行，再验证缺省值和正常输入。"
 ---
