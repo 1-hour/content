@@ -1,6 +1,14 @@
 ---
 title: "Python 如何使用 LangChain：搭建第一条提示词链"
-description: "用 LangChain Core 1.x 离线检查提示词，无需 API Key。再通过旧版文章助手理解摘要和问答流程。"
+description: "用 Python 和 LangChain Core 离线生成摘录，按关键词找原文并标注出处。无需 API Key。"
+challenge:
+  version: 1
+  title: "换一篇文章"
+  prompt: "用三行新材料测试助手，第三行写一个独有关键词。"
+  checks:
+    - "摘要只含前两行"
+    - "命中第三行时返回 [3] 和原文"
+    - "无匹配时返回 Not found"
 ---
 
 将下方代码保存为 demo.py。在新的 Python 3.12 环境执行 `python -m pip install langchain-core==1.9.8`，然后执行 `python demo.py`。
@@ -21,410 +29,35 @@ Summarize: The library opens at nine.
 ```
 
 管道把提示词对象传给下一步。这里读取第一条消息，不调用模型，所以输出是指令而非摘要。试着同时修改文章和断言；如果只改输入键名而不改模板，会发生什么？
+## 文章助手：摘要和出处
 
-## 旧版文章助手（仅供参考）
-
-以下示例使用旧版 LangChain 导入路径，未在 1.x 验证。不要在上面的环境中安装旧示例依赖。对话为示意。
-
-## 🎯 成果展示
-
-一个命令行研究助手，输入 URL 即可提取内容、创建智能摘要，并支持后续问答：
-
-```bash
-$ python research_assistant.py
-Enter article URL: https://example.com/article
-✅ Article processed: "The Future of AI"
-📝 Summary: This article discusses emerging trends in artificial intelligence...
-
-Ask a question (or 'quit'): What are the main benefits mentioned?
-🤖 The article highlights three key benefits: automation of repetitive tasks...
-```
-
-## ⏱️ 时间分配
-
-<TimeBlock start="0" end="10" title="环境搭建和 LangChain 安装" />
-<TimeBlock start="10" end="25" title="构建网页爬虫和文本处理器" />
-<TimeBlock start="25" end="40" title="创建摘要生成链" />
-<TimeBlock start="40" end="55" title="添加带记忆的问答功能" />
-<TimeBlock start="55" end="60" title="测试并部署你的助手" />
-
-## 📋 前置条件
-
-- 已安装 Python 3.8+
-- OpenAI API 密钥（免费版即可）
-- 基础的 Python 和命令行操作经验
-- 任意文本编辑器或 IDE
-
-## 第 1 步：搭建 LangChain 环境（0-10 分钟）
-
-![turned-on laptop computer](/tutorials/langchain-basics/step-1.jpg)
-
-创建新项目目录并安装所需包：
-
-```bash
-mkdir langchain-assistant
-cd langchain-assistant
-python -m venv venv
-source venv/bin/activate  # Windows 系统: venv\Scripts\activate
-```
-
-安装 LangChain 和依赖：
-
-```bash
-pip install langchain openai requests beautifulsoup4 python-dotenv
-```
-
-创建环境变量文件：
-
-```bash
-echo "OPENAI_API_KEY=your_api_key_here" > .env
-```
-
-将 `your_api_key_here` 替换为你从 platform.openai.com 获得的实际 API 密钥。
-
-<Checkpoint>
-运行 `python -c "import langchain; print('LangChain installed successfully!')"` - 会发生什么？
-<Answer>应该输出 LangChain installed successfully! 且无错误</Answer>
-</Checkpoint>
-
-## 第 2 步：构建网页爬虫（10-25 分钟）
-
-创建 `scraper.py` 来抓取和清理网页内容：
+把下面代码保存为 assistant.py，运行 `python assistant.py`。每行写一句话，空行不计。RunnableParallel 把同一份输入分别交给两个函数：一个取前两句作为摘要，一个忽略大小写查找首个匹配片段。两条分支彼此独立，所以第三句即使没进入摘要，也能作为回答。
 
 ```python
-import requests
-from bs4 import BeautifulSoup
-from urllib.parse import urljoin, urlparse
+from langchain_core.runnables import RunnableLambda, RunnableParallel
 
-class WebScraper:
-    def __init__(self):
-        self.session = requests.Session()
-        self.session.headers.update({
-            'User-Agent': 'Mozilla/5.0 (compatible; ResearchBot/1.0)'
-        })
-    
-    def scrape_article(self, url):
-        """从网页文章中提取主要内容"""
-        try:
-            response = self.session.get(url, timeout=10)
-            response.raise_for_status()
-            
-            soup = BeautifulSoup(response.content, 'html.parser')
-            
-            # 移除不需要的元素
-            for element in soup(['script', 'style', 'nav', 'footer', 'header']):
-                element.decompose()
-            
-            # 尝试找到主要内容
-            content = self._extract_main_content(soup)
-            
-            title = soup.find('title')
-            title_text = title.get_text().strip() if title else "Unknown Title"
-            
-            return {
-                'title': title_text,
-                'content': content,
-                'url': url
-            }
-            
-        except Exception as e:
-            raise Exception(f"Failed to scrape {url}: {str(e)}")
-    
-    def _extract_main_content(self, soup):
-        """提取主要文本内容"""
-        # 常见内容选择器
-        selectors = ['article', 'main', '.content', '.post-content', '.entry-content']
-        
-        for selector in selectors:
-            content_div = soup.select_one(selector)
-            if content_div:
-                return content_div.get_text(separator=' ', strip=True)
-        
-        # 回退到 body
-        body = soup.find('body')
-        return body.get_text(separator=' ', strip=True) if body else ""
+def lines(data):
+    return [s.strip() for s in data['article'].splitlines() if s.strip()]
+
+def lookup(data):
+    key = data['keyword'].strip().casefold()
+    for n, sentence in enumerate(lines(data), 1):
+        if key and key in sentence.casefold():
+            return f'[{n}] {sentence}'
+    return 'Not found'
+
+assistant = RunnableParallel(
+    summary=RunnableLambda(lambda d: ' '.join(lines(d)[:2])),
+    answer=RunnableLambda(lookup),
+)
+article = 'The library opens at nine.\nEntry is free.\n\nBring ID for loans.'
+result = assistant.invoke({'article': article, 'keyword': 'id'})
+assert result == {'summary': 'The library opens at nine. Entry is free.',
+                  'answer': '[3] Bring ID for loans.'}
+assert assistant.invoke({'article': article, 'keyword': 'parking'})['answer'] == 'Not found'
+print(result)
 ```
 
-测试你的爬虫：
+检查输出中的 `[3] Bring ID for loans.`。把关键词换成空格再运行前，先把预期回答改为 `Not found`。这里做的是摘录和字符串匹配，不理解同义词，也不抓取网页。
 
-```python
-# test_scraper.py
-from scraper import WebScraper
-
-scraper = WebScraper()
-article = scraper.scrape_article("https://example.com")
-print(f"Title: {article['title']}")
-print(f"Content length: {len(article['content'])} characters")
-```
-
-<Checkpoint>
-测试爬取一个简单的文章 URL - 是否能正常返回标题和内容？
-<Answer>是的，应该返回一个包含 'title'、'content' 和 'url' 键的字典</Answer>
-</Checkpoint>
-
-## 第 3 步：创建摘要生成链（25-40 分钟）
-
-![A smartphone is showing an ai assistant's interface.](/tutorials/langchain-basics/step-3.jpg)
-
-创建 `summarizer.py` 来构建你的第一个 LangChain 链：
-
-```python
-import os
-from dotenv import load_dotenv
-from langchain.llms import OpenAI
-from langchain.text_splitter import RecursiveCharacterTextSplitter
-from langchain.chains.summarize import load_summarize_chain
-from langchain.docstore.document import Document
-from langchain.prompts import PromptTemplate
-
-load_dotenv()
-
-class ArticleSummarizer:
-    def __init__(self):
-        self.llm = OpenAI(
-            temperature=0.3,
-            openai_api_key=os.getenv("OPENAI_API_KEY")
-        )
-        
-        self.text_splitter = RecursiveCharacterTextSplitter(
-            chunk_size=3000,
-            chunk_overlap=200
-        )
-        
-        # 用于生成更好摘要的自定义提示
-        self.prompt_template = """
-        Summarize this article section in a clear, concise way:
-        
-        {text}
-        
-        Focus on:
-        - Main points and key insights
-        - Important facts and data
-        - Conclusions or recommendations
-        
-        Summary:
-        """
-        
-        self.prompt = PromptTemplate(
-            template=self.prompt_template,
-            input_variables=["text"]
-        )
-    
-    def summarize_article(self, article_data):
-        """为文章创建智能摘要"""
-        content = article_data['content']
-        
-        if len(content) < 100:
-            raise ValueError("Article content too short to summarize")
-        
-        # 将文本分割为可管理的块
-        texts = self.text_splitter.split_text(content)
-        docs = [Document(page_content=text) for text in texts]
-        
-        # 创建摘要链
-        chain = load_summarize_chain(
-            self.llm,
-            chain_type="map_reduce",
-            map_prompt=self.prompt,
-            combine_prompt=self.prompt
-        )
-        
-        # 生成摘要
-        summary = chain.run(docs)
-        
-        return {
-            'title': article_data['title'],
-            'url': article_data['url'],
-            'summary': summary.strip(),
-            'original_length': len(content),
-            'chunks_processed': len(docs)
-        }
-```
-
-测试摘要器：
-
-```python
-# test_summary.py
-from scraper import WebScraper
-from summarizer import ArticleSummarizer
-
-scraper = WebScraper()
-summarizer = ArticleSummarizer()
-
-article = scraper.scrape_article("https://example.com/your-test-article")
-summary = summarizer.summarize_article(article)
-
-print(f"Original: {summary['original_length']} chars")
-print(f"Summary: {summary['summary']}")
-```
-
-## 第 4 步：添加带记忆的问答（40-55 分钟）
-
-![Laptop with ai workspace logo on screen](/tutorials/langchain-basics/step-4.jpg)
-
-创建 `qa_system.py` 来处理关于文章的问题：
-
-```python
-from langchain.embeddings.openai import OpenAIEmbeddings
-from langchain.vectorstores import FAISS
-from langchain.chains import ConversationalRetrievalChain
-from langchain.memory import ConversationBufferMemory
-from langchain.llms import OpenAI
-from langchain.docstore.document import Document
-
-class QASystem:
-    def __init__(self):
-        self.llm = OpenAI(temperature=0.1)
-        self.embeddings = OpenAIEmbeddings()
-        self.memory = ConversationBufferMemory(
-            memory_key="chat_history",
-            return_messages=True
-        )
-        self.qa_chain = None
-        self.vectorstore = None
-    
-    def setup_qa_chain(self, article_data):
-        """为特定文章设置问答系统"""
-        # 创建文档块
-        text_splitter = RecursiveCharacterTextSplitter(
-            chunk_size=1000,
-            chunk_overlap=100
-        )
-        
-        texts = text_splitter.split_text(article_data['content'])
-        docs = [Document(page_content=text) for text in texts]
-        
-        # 为语义搜索创建向量存储
-        self.vectorstore = FAISS.from_documents(docs, self.embeddings)
-        
-        # 设置对话链
-        self.qa_chain = ConversationalRetrievalChain.from_llm(
-            self.llm,
-            retriever=self.vectorstore.as_retriever(search_kwargs={"k": 3}),
-            memory=self.memory,
-            return_source_documents=True
-        )
-    
-    def ask_question(self, question):
-        """询问关于文章的问题"""
-        if not self.qa_chain:
-            raise ValueError("QA system not initialized. Call setup_qa_chain first.")
-        
-        result = self.qa_chain({"question": question})
-        
-        return {
-            'answer': result['answer'],
-            'sources': len(result['source_documents']),
-            'confidence': 'high' if len(result['source_documents']) >= 2 else 'medium'
-        }
-    
-    def reset_conversation(self):
-        """清除对话历史"""
-        self.memory.clear()
-```
-
-<Checkpoint>
-用一篇文章初始化问答系统并询问"这篇文章讲的是什么？" - 能得到相关回答吗？
-<Answer>是的，应该返回基于文章内容的相关回答，并包含来源信息</Answer>
-</Checkpoint>
-
-## 第 5 步：打包发布（55-60 分钟）
-
-![a computer screen with a purple and green background](/tutorials/langchain-basics/step-5.jpg)
-
-创建主应用程序 `research_assistant.py`：
-
-```python
-#!/usr/bin/env python3
-from scraper import WebScraper
-from summarizer import ArticleSummarizer
-from qa_system import QASystem
-
-def main():
-    print("🔬 AI Research Assistant")
-    print("=" * 40)
-    
-    # 初始化组件
-    scraper = WebScraper()
-    summarizer = ArticleSummarizer()
-    qa_system = QASystem()
-    
-    try:
-        # 获取文章 URL
-        url = input("Enter article URL: ").strip()
-        
-        print("📥 Fetching article...")
-        article = scraper.scrape_article(url)
-        
-        print("🤖 Generating summary...")
-        summary_result = summarizer.summarize_article(article)
-        
-        print(f"\n✅ Article processed: \"{summary_result['title'][:50]}...\"")
-        print(f"📝 Summary ({summary_result['chunks_processed']} sections):")
-        print(f"{summary_result['summary']}\n")
-        
-        # 设置问答
-        print("🔧 Setting up Q&A system...")
-        qa_system.setup_qa_chain(article)
-        
-        # 交互式问答循环
-        print("💬 Ask questions about the article (type 'quit' to exit):")
-        
-        while True:
-            question = input("\nYour question: ").strip()
-            
-            if question.lower() in ['quit', 'exit', 'q']:
-                break
-            
-            if not question:
-                continue
-            
-            try:
-                response = qa_system.ask_question(question)
-                print(f"🤖 {response['answer']}")
-                print(f"   (Confidence: {response['confidence']}, Sources: {response['sources']})")
-            
-            except Exception as e:
-                print(f"❌ Error answering question: {e}")
-        
-        print("\n👋 Thanks for using AI Research Assistant!")
-        
-    except KeyboardInterrupt:
-        print("\n👋 Goodbye!")
-    except Exception as e:
-        print(f"❌ Error: {e}")
-
-if __name__ == "__main__":
-    main()
-```
-
-设为可执行并测试：
-
-```bash
-chmod +x research_assistant.py
-python research_assistant.py
-```
-
-🎉 你的 AI 研究助手已就绪！用一篇新闻文章或博客帖子测试，看它如何总结内容并回答你的问题。
-
-## 🎁 进阶挑战
-
-- **自定义提取**：使用 `PyPDF2` 添加对 PDF 文件的支持，处理研究论文
-- **网页界面**：构建简单的 Flask/Streamlit 网页版而非命令行版本
-- **导出功能**：将摘要和问答记录保存为 markdown 文件以便后续查看
-
-## 📚 下一步学什么
-
-<NextStep slug="chatgpt-prompts" />
-
-## 🔗 扩展资源
-
-- [LangChain 官方文档](https://docs.langchain.com/) - 完整框架参考
-- [OpenAI API 指南](https://platform.openai.com/docs) - API 使用和最佳实践  
-- [向量数据库详解](https://www.pinecone.io/learn/vector-database/) - 理解嵌入和搜索
-- [提示工程指南](https://www.promptingguide.ai/) - 为 LLM 编写更好的提示
-- [LangChain Cookbook](https://github.com/langchain-ai/langchain/tree/master/cookbook) - 实际案例和模式
-
----
-
-_教程配图由 [Unsplash](https://unsplash.com) 摄影师提供，遵循 Unsplash License。_
+[RunnableParallel](https://reference.langchain.com/python/langchain-core/runnables/base/RunnableParallel) · [RunnableLambda](https://reference.langchain.com/python/langchain-core/runnables/base/RunnableLambda)
