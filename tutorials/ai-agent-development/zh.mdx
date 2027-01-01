@@ -1,0 +1,59 @@
+---
+challenge: {"version": 1, "title": "独立挑战：先写再对照", "prompt": "独立实现 run，注入一直要求加法的策略。记录第二次调用后的停止原因，再删掉反馈赋值观察失败。", "checks": ["正常输入返回预期结构", "拒绝异常输入", "修改后失败，恢复后通过"], "localTest": {"command": "node --test verify.cjs", "source": "const assert=require('node:assert/strict');\nrequire('node:test')('contract',async()=>{\n  const {run}=require('./agent.cjs');\n  assert.deepEqual(await run('sum -2 2'),{answer:'0'});\n  assert.deepEqual(await run('sum 101 0'),{stop:'range'});\n  assert.deepEqual(await run('hello'),{stop:'unsupported'});\n  assert.deepEqual(await run('',()=>({name:'send'})),{stop:'denied'});\n  const ask=()=>({name:'add',arguments:{a:3,b:4}});\n  assert.deepEqual(await run('',(_,x)=>x===undefined?ask():{answer:'got '+x}),{answer:'got 7'});\n  assert.deepEqual(await run('',ask),{stop:'budget'});\n  assert.deepEqual(await run('',()=>({name:'add',arguments:{a:101,b:0}})),{stop:'tool'});\n});"}}
+title: "AI Agent 开发：让工具结果决定下一步"
+description: "用固定规则模拟模型决策，用真实 MCP 进程执行加法。无需密钥，不调用大模型。"
+---
+
+## 0–15 min · Node.js 22
+
+用固定规则模拟模型决策，用真实 MCP 进程执行加法。无需密钥，不调用大模型。 接上节，继续在 math-lab 目录操作：[mcp-server-basics](/zh/tutorials/mcp-server-basics/)。
+
+## 15–40 min · 保存以下文件，保留 server.cjs。第一轮只接受 sum 和两个范围内整数；第二轮直接返回服务器文本，不能自己重算。真实模型需要额外的 API、结构校验和超时控制，不能让模型改变宿主的工具白名单或轮数。
+
+### policy.mjs
+
+```js
+export function decide(goal, observation) {
+  if (observation !== undefined) return {answer: observation};
+  const match = typeof goal === 'string' && /^sum (-?\d+) (-?\d+)$/.exec(goal);
+  if (!match) return {stop:'unsupported'};
+  const [a,b] = match.slice(1).map(Number);
+  if (Math.max(Math.abs(a),Math.abs(b)) > 100) return {stop:'range'};
+  return {name:'add', arguments:{a,b}};
+}
+```
+
+
+### agent.cjs
+
+```js
+const {Client}=require('@modelcontextprotocol/sdk/client/index.js');
+const {StdioClientTransport}=require('@modelcontextprotocol/sdk/client/stdio.js');
+exports.run=async (goal, policy) => {
+  policy ??= (await import('./policy.mjs')).decide;
+  const client=new Client({name:'lab',version:'1.0.0'});
+  let observation;
+  try {
+    await client.connect(new StdioClientTransport({command:process.execPath,args:['server.cjs'],env:process.env.NODE_PATH?{NODE_PATH:process.env.NODE_PATH}:{}}));
+    const {tools}=await client.listTools();
+    for(let turn=0;turn<2;turn++) {
+      const action=policy(goal,observation);
+      if ('answer' in action || action.stop) return action;
+      if(action.name!=='add' || !tools.some(t=>t.name===action.name)) return {stop:'denied'};
+      const result=await client.callTool(action);
+      if(result.isError) return {stop:'tool'};
+      observation=result.content[0].text;
+    }
+    return {stop:'budget'};
+  } finally { await client.close(); }
+};
+```
+
+```bash
+node -e "require('./agent.cjs').run('sum 2 3').then(console.log)"
+```
+应看到 answer 为文本 5。若连接关闭，检查 server.cjs 路径和标准输出。两轮限制不是墙钟超时。 → [cloudflare-workers](/zh/tutorials/cloudflare-workers/)
+
+## 40–60 min · 回归
+
+将挑战源码另存为 verify.cjs（保留上节测试备份），运行 `node --test verify.cjs`，对比错误实现和恢复后的退出码 1 与 0。

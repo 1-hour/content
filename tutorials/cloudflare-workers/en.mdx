@@ -1,0 +1,42 @@
+---
+challenge: {"version": 1, "title": "Independent challenge: implement before comparing", "prompt": "Implement the router independently. Allow POST, record the failing assertion and restore the guard.", "checks": ["Expected success shape", "Invalid inputs rejected", "Mutation fails; restoration passes"], "localTest": {"command": "node --test verify.cjs", "source": "const assert=require('node:assert/strict');\nrequire('node:test')('contract',async()=>{\n  const worker=(await import('./worker.mjs')).default;\n  const get=(path,method='GET')=>worker.fetch(new Request('https://example.org'+path,{method}));\n  const ok=await get('/plan?goal=sum%20-3%20100');\n  assert.equal(ok.status,200);\n  assert.deepEqual(await ok.json(),{name:'add',arguments:{a:-3,b:100}});\n  for(const path of ['/plan','/plan?goal=sum%20101%200','/plan?goal=hello']) assert.equal((await get(path)).status,400);\n  assert.equal((await get('/')).status,404);\n  assert.equal((await get('/plan','POST')).status,405);\n});"}}
+title: "Cloudflare Workers: serve a decision function over HTTP"
+description: "Run the same policy in a local Workers runtime. Return a plan without executing addition or provisioning cloud resources."
+---
+
+## 0–15 min · Node.js 22
+
+Run the same policy in a local Workers runtime. Return a plan without executing addition or provisioning cloud resources. Continue in math-lab from [ai-agent-development](/en/tutorials/ai-agent-development/)。
+
+## 15–40 min · Save these files. Keep policy.mjs; do not import the child-process client. Parse each URL independently without global observations.
+
+### worker.mjs
+
+```js
+import {decide} from './policy.mjs';
+export default {
+  fetch(request) {
+    const url=new URL(request.url);
+    if(url.pathname!=='/plan') return new Response(null,{status:404});
+    if(request.method!=='GET') return new Response(null,{status:405,headers:{Allow:'GET'}});
+    const action=decide(url.searchParams.get('goal'));
+    return Response.json(action,{status:action.stop?400:200});
+  }
+};
+```
+
+```bash
+npm install -D wrangler@4.102.0
+npx wrangler dev worker.mjs --local --compatibility-date 2026-01-01 --port 8787
+```
+In another terminal expect 200 (add plan), 400 and 405. If busy change the port in both terminals.
+```bash
+curl -i 'http://localhost:8787/plan?goal=sum%202%203'
+curl -i http://localhost:8787/plan
+curl -i -X POST http://localhost:8787/plan
+```
+Stop with Ctrl+C. The unit test checks the Web API contract, not the runtime. [Wrangler](https://developers.cloudflare.com/workers/wrangler/commands/)
+
+## 40–60 min · Regression
+
+Back up the previous test, save challenge code as verify.cjs and run `node --test verify.cjs`. Compare exit 1 for the mutation with 0 after restoring.

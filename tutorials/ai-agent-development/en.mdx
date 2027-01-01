@@ -1,0 +1,59 @@
+---
+challenge: {"version": 1, "title": "Independent challenge: implement before comparing", "prompt": "Implement run independently. Inject a repeating policy, record the stop reason after two calls, then remove feedback and observe failure.", "checks": ["Expected success shape", "Invalid inputs rejected", "Mutation fails; restoration passes"], "localTest": {"command": "node --test verify.cjs", "source": "const assert=require('node:assert/strict');\nrequire('node:test')('contract',async()=>{\n  const {run}=require('./agent.cjs');\n  assert.deepEqual(await run('sum -2 2'),{answer:'0'});\n  assert.deepEqual(await run('sum 101 0'),{stop:'range'});\n  assert.deepEqual(await run('hello'),{stop:'unsupported'});\n  assert.deepEqual(await run('',()=>({name:'send'})),{stop:'denied'});\n  const ask=()=>({name:'add',arguments:{a:3,b:4}});\n  assert.deepEqual(await run('',(_,x)=>x===undefined?ask():{answer:'got '+x}),{answer:'got 7'});\n  assert.deepEqual(await run('',ask),{stop:'budget'});\n  assert.deepEqual(await run('',()=>({name:'add',arguments:{a:101,b:0}})),{stop:'tool'});\n});"}}
+title: "AI Agent Development: feed tool results back"
+description: "Simulate model decisions with rules but execute addition over real MCP. No keys or model requests."
+---
+
+## 0–15 min · Node.js 22
+
+Simulate model decisions with rules but execute addition over real MCP. No keys or model requests. Continue in math-lab from [mcp-server-basics](/en/tutorials/mcp-server-basics/)。
+
+## 15–40 min · Save these files alongside server.cjs. Turn one accepts sum and two bounded integers; turn two returns server text without recomputing. A real model needs an API, schema validation and timeouts. Keep tool permissions and turn limits in host code.
+
+### policy.mjs
+
+```js
+export function decide(goal, observation) {
+  if (observation !== undefined) return {answer: observation};
+  const match = typeof goal === 'string' && /^sum (-?\d+) (-?\d+)$/.exec(goal);
+  if (!match) return {stop:'unsupported'};
+  const [a,b] = match.slice(1).map(Number);
+  if (Math.max(Math.abs(a),Math.abs(b)) > 100) return {stop:'range'};
+  return {name:'add', arguments:{a,b}};
+}
+```
+
+
+### agent.cjs
+
+```js
+const {Client}=require('@modelcontextprotocol/sdk/client/index.js');
+const {StdioClientTransport}=require('@modelcontextprotocol/sdk/client/stdio.js');
+exports.run=async (goal, policy) => {
+  policy ??= (await import('./policy.mjs')).decide;
+  const client=new Client({name:'lab',version:'1.0.0'});
+  let observation;
+  try {
+    await client.connect(new StdioClientTransport({command:process.execPath,args:['server.cjs'],env:process.env.NODE_PATH?{NODE_PATH:process.env.NODE_PATH}:{}}));
+    const {tools}=await client.listTools();
+    for(let turn=0;turn<2;turn++) {
+      const action=policy(goal,observation);
+      if ('answer' in action || action.stop) return action;
+      if(action.name!=='add' || !tools.some(t=>t.name===action.name)) return {stop:'denied'};
+      const result=await client.callTool(action);
+      if(result.isError) return {stop:'tool'};
+      observation=result.content[0].text;
+    }
+    return {stop:'budget'};
+  } finally { await client.close(); }
+};
+```
+
+```bash
+node -e "require('./agent.cjs').run('sum 2 3').then(console.log)"
+```
+Expect answer as text 5. If disconnected check server.cjs and stdout. The two-turn cap is not a wall-clock timeout. → [cloudflare-workers](/en/tutorials/cloudflare-workers/)
+
+## 40–60 min · Regression
+
+Back up the previous test, save challenge code as verify.cjs and run `node --test verify.cjs`. Compare exit 1 for the mutation with 0 after restoring.

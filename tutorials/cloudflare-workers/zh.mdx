@@ -1,0 +1,42 @@
+---
+challenge: {"version": 1, "title": "独立挑战：先写再对照", "prompt": "独立实现路由，把 POST 也放行，记录失败断言再恢复。", "checks": ["正常输入返回预期结构", "拒绝异常输入", "修改后失败，恢复后通过"], "localTest": {"command": "node --test verify.cjs", "source": "const assert=require('node:assert/strict');\nrequire('node:test')('contract',async()=>{\n  const worker=(await import('./worker.mjs')).default;\n  const get=(path,method='GET')=>worker.fetch(new Request('https://example.org'+path,{method}));\n  const ok=await get('/plan?goal=sum%20-3%20100');\n  assert.equal(ok.status,200);\n  assert.deepEqual(await ok.json(),{name:'add',arguments:{a:-3,b:100}});\n  for(const path of ['/plan','/plan?goal=sum%20101%200','/plan?goal=hello']) assert.equal((await get(path)).status,400);\n  assert.equal((await get('/')).status,404);\n  assert.equal((await get('/plan','POST')).status,405);\n});"}}
+title: "Cloudflare Workers：把决策函数变成 HTTP 接口"
+description: "把同一份策略放进本地 Workers 运行时，返回调用计划，不执行加法，也不创建云资源。"
+---
+
+## 0–15 min · Node.js 22
+
+把同一份策略放进本地 Workers 运行时，返回调用计划，不执行加法，也不创建云资源。 接上节，继续在 math-lab 目录操作：[ai-agent-development](/zh/tutorials/ai-agent-development/)。
+
+## 15–40 min · 保存以下文件。保留 policy.mjs，不要导入依赖子进程的 agent.cjs。每次请求独立解析 URL；不把上次结果存在全局。
+
+### worker.mjs
+
+```js
+import {decide} from './policy.mjs';
+export default {
+  fetch(request) {
+    const url=new URL(request.url);
+    if(url.pathname!=='/plan') return new Response(null,{status:404});
+    if(request.method!=='GET') return new Response(null,{status:405,headers:{Allow:'GET'}});
+    const action=decide(url.searchParams.get('goal'));
+    return Response.json(action,{status:action.stop?400:200});
+  }
+};
+```
+
+```bash
+npm install -D wrangler@4.102.0
+npx wrangler dev worker.mjs --local --compatibility-date 2026-01-01 --port 8787
+```
+另开终端，依次预期 200（add 计划）、400、405。端口冲突时同步修改两处端口。
+```bash
+curl -i 'http://localhost:8787/plan?goal=sum%202%203'
+curl -i http://localhost:8787/plan
+curl -i -X POST http://localhost:8787/plan
+```
+按 Ctrl+C 停止。下面的单测只验证 Web API 契约，不代替运行时检查。 [Wrangler](https://developers.cloudflare.com/workers/wrangler/commands/)
+
+## 40–60 min · 回归
+
+将挑战源码另存为 verify.cjs（保留上节测试备份），运行 `node --test verify.cjs`，对比错误实现和恢复后的退出码 1 与 0。

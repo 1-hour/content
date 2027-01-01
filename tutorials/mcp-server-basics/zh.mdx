@@ -35,3 +35,5 @@ server.connect(new StdioServerTransport()).catch(e=>{console.error(e);process.ex
 将挑战源码保存为 verify.cjs，运行 `node --test verify.cjs`。连接时 SDK 完成初始化，随后列出并调用工具。2 加 3 应返回文本 5，字符串、越界值和小数应返回工具错误。将 a+b 改为 a-b，预期测试失败；恢复后退出码应为 0。若找不到模块，检查当前目录和依赖版本。
 
 [MCP Server](https://modelcontextprotocol.io/docs/develop/build-server) · [MCP Client](https://modelcontextprotocol.io/docs/develop/build-client)
+
+→ [ai-agent-development](/zh/tutorials/ai-agent-development/)
