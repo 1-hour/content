@@ -15,14 +15,6 @@ paths:
       zh: 从受监督的 Claude Code 操作，到可复现的 Git 工作流。
       en: Move from supervised Claude Code sessions to a repeatable Git workflow.
     tutorials: [claude-code-basics, ai-coding-maintain-project, git-basics]
-  - id: xiaohongshu-digital-product
-    outcome:
-      zh: 从小红书定位到数字商品上架
-      en: From Xiaohongshu positioning to a digital product listing
-    description:
-      zh: 明确账号定位，准备内容，再完成商品与交付草稿。
-      en: Define your account, prepare content, then complete your product and delivery draft.
-    tutorials: [xiaohongshu-launch, chatgpt-content-30days, xiaohongshu-personal-selling]
   - id: app-mvp
     outcome:
       zh: 验证并定义你的 App MVP
@@ -31,6 +23,10 @@ paths:
       zh: 先验证问题和细分定位，再划出第一版产品边界。
       en: Validate the problem and niche before defining the first product scope.
     tutorials: [app-idea-validation, app-niche-positioning, app-mvp-swiftui]
+  - id: review-code
+    outcome: {zh: 审查一次 AI 修复, en: Review an AI bug fix}
+    description: {zh: 先学会读 Git 差异，再用 Codex 修复计时器。, en: Read a Git diff then review a Codex timer fix.}
+    tutorials: [git-basics, codex-cli-basics]
 
 layers:
   - id: foundation
