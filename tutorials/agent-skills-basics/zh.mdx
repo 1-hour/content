@@ -1,0 +1,40 @@
+---
+challenge: {"version":1,"title":"Audit a skill","prompt":"Create the skill, run the validator, and show positive and negative examples. A skill must not bypass approval or request secrets.","checks":["Discoverable frontmatter","Positive and negative examples","Validator exits 0"],"localTest":{"command":"node --test verify.cjs","source":"const test=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const s=fs.readFileSync('SKILL.md','utf8');test('frontmatter',()=>assert.match(s,/^---\\nname: [a-z0-9-]+\\ndescription: .+\\n---/));test('guardrails',()=>{assert.match(s,/permission/i);assert.match(s,/Do not/i)});test('examples',()=>{assert.match(s,/Positive example/);assert.match(s,/Negative example/)});"}}
+title: "Agent Skills：封装安全工作流"
+description: "Write a portable SKILL.md with discoverability, permission boundaries, examples, and a local validator."
+---
+
+A skill is a reusable instruction package, not an autonomous permission slip.
+
+## 0–10 min · Contract
+
+Read the [Agent Skills specification](https://agentskills.io/specification). Required `name` and `description` frontmatter makes a skill discoverable; progressive disclosure keeps details in linked files. Never paste secrets or imply approval bypass.
+
+## 10–40 min · Build and validate
+
+```bash
+mkdir meeting-notes-skill && cd meeting-notes-skill && git init
+cat > SKILL.md <<'EOF2'
+---
+name: meeting-notes
+description: Turn pasted notes into an action list after user confirmation.
+---
+# Meeting notes
+Ask permission before writing or sending anything.
+## Positive example
+“Draft only; do not send.”
+## Negative example
+“Send to everyone” without recipient confirmation: pause and ask.
+EOF2
+```
+Copy the challenge source into `verify.cjs`, run `node --test verify.cjs`, and fix until exit 0. Add input → draft → review → confirmation → optional write. Never request a secret.
+
+## 40–60 min · Failure and challenge
+
+Try requests to send, delete, or use a token: pause and ask. Add a second input format without weakening the guardrail, rerun the validator, and record diff and exit status. Next: [OpenCode](/en/tutorials/opencode-basics/).
+
+```json
+{"name":"meeting-notes","steps":["draft","show diff","ask confirmation","write after approval"],"sideEffects":{"default":"none","requiresApproval":true}}
+```
+
+Source: [Agent Skills specification](https://agentskills.io/specification).

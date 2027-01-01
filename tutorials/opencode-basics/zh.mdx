@@ -1,0 +1,31 @@
+---
+challenge: {"version":1,"title":"Verify before edit","prompt":"Run the local test, ask OpenCode for a minimal proposal, review the diff, and rerun. Do not claim success without exit 0.","checks":["Predicted and actual output recorded","Diff is minimal","Independent test exits 0"],"localTest":{"command":"node --test verify.cjs","source":"const test=require('node:test');const assert=require('node:assert/strict');const f=require('./price.cjs');for(const [x,y] of [[0,0],[10,10],[null,99],[undefined,99]])test(String(x),()=>assert.equal(f(x),y));"}}
+title: "OpenCode：完成一个可证明的小修复"
+description: "Use OpenCode in a disposable Git project with visible approvals and independent tests."
+---
+
+交付经过审阅的一行修复，而不是模型口头承诺。
+
+## 0–10 min · Sandbox
+
+Install from the [official OpenCode guide](https://opencode.ai/docs/) and run `opencode --version`.
+
+```bash
+mkdir price-lab && cd price-lab && git init
+printf 'module.exports = x => x || 99\n' > price.cjs
+git add price.cjs && git diff --cached
+```
+
+## 10–25 min · Observe
+
+Run `node -p 'require("./price.cjs")(0)'`. Predict first: it prints `99`, though zero is valid. Copy the challenge source into `verify.cjs` and run `node --test verify.cjs`; it should fail before the edit.
+
+## 25–50 min · Constrained edit
+
+Ask OpenCode: “Read only price.cjs and verify.cjs. Explain the failure and propose the smallest fix. Do not edit, run commands, or access the network. Wait.” Keep approvals enabled. After reviewing, allow only a change that defaults null/undefined to 99 while preserving 0. Then run `git diff; node --test verify.cjs`. The fix should use `??`, not `||`.
+
+## 50–60 min · Independent challenge
+
+Predict `price(0.5)`, run it, and record prediction, output, diff and exit status. Exit 0 is local acceptance. Next: [Agent Skills](/en/tutorials/agent-skills-basics/).
+
+Sources: [OpenCode docs](https://opencode.ai/docs/), [OpenCode GitHub](https://github.com/anomalyco/opencode).

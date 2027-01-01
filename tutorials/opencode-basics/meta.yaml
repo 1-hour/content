@@ -1,0 +1,17 @@
+slug: opencode-basics
+category: ai-tools
+difficulty: beginner
+duration: 60
+tags: [ai, opencode, cli, testing]
+date: 2027-01-01
+updated: 2027-01-01
+published: true
+author: zoe
+content_status: published
+maintenance_status: verified
+track: ai-coding
+translations:
+  en:
+    status: published
+  zh:
+    status: published
