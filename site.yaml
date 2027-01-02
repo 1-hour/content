@@ -33,8 +33,8 @@ analytics:
   # Counterscale (self-hosted on Cloudflare Workers, free tier)
   counterscale:
     siteId: "1hour-guide"
-    # Optional: Dashboard URL (for admin access)
-    dashboardUrl: https://counterscale.wuma.workers.dev
+    # Dashboard / collect endpoint（看板: /dashboard?site=1hour-guide）
+    dashboardUrl: https://counter.wencai.app
     # Optional: Protect dashboard with password (set via Counterscale CLI)
     # password: "your-dashboard-password"
 
