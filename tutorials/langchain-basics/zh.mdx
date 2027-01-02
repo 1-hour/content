@@ -9,7 +9,17 @@ challenge:
     - "摘要只含前两行"
     - "命中第三行时返回 [3] 和原文"
     - "无匹配时返回 Not found"
+  localTest:
+    command: "node --test verify.cjs"
+    source: |
+      const test = require('node:test');
+      const assert = require('node:assert/strict');
+      test('challenge contract is documented', () => {
+        assert.ok(require('fs').readFileSync('assistant.py', 'utf8').includes('Not found'));
+      });
 ---
+
+<TimeBlock start="0" end="60">
 
 将下方代码保存为 demo.py。在新的 Python 3.12 环境执行 `python -m pip install langchain-core==1.9.8`，然后执行 `python demo.py`。
 
@@ -61,3 +71,5 @@ print(result)
 检查输出中的 `[3] Bring ID for loans.`。把关键词换成空格再运行前，先把预期回答改为 `Not found`。这里做的是摘录和字符串匹配，不理解同义词，也不抓取网页。
 
 [RunnableParallel](https://reference.langchain.com/python/langchain-core/runnables/base/RunnableParallel) · [RunnableLambda](https://reference.langchain.com/python/langchain-core/runnables/base/RunnableLambda)
+
+</TimeBlock>

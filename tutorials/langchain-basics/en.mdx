@@ -9,7 +9,17 @@ challenge:
     - "Only the first two lines appear in the summary"
     - "The answer quotes line three with [3]"
     - "A missing keyword returns Not found"
+  localTest:
+    command: "node --test verify.cjs"
+    source: |
+      const test = require('node:test');
+      const assert = require('node:assert/strict');
+      test('challenge contract is documented', () => {
+        assert.ok(require('fs').readFileSync('assistant.py', 'utf8').includes('Not found'));
+      });
 ---
+
+<TimeBlock start="0" end="60">
 
 Start with a local test. Save the Python block as demo.py. In a fresh Python 3.12 environment, run `python -m pip install langchain-core==1.9.8`, then `python demo.py`.
 
@@ -61,3 +71,5 @@ print(result)
 Look for `[3] Bring ID for loans.` in the output. Before trying a whitespace-only keyword, change the expected answer to `Not found`. This is extraction and substring matching, not semantic search or web fetching.
 
 [RunnableParallel](https://reference.langchain.com/python/langchain-core/runnables/base/RunnableParallel) · [RunnableLambda](https://reference.langchain.com/python/langchain-core/runnables/base/RunnableLambda)
+
+</TimeBlock>
